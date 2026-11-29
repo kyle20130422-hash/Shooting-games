@@ -1,0 +1,3 @@
+ODYSSEY 2.6.2
+Critical enemy movement fix: reduce moveEnemyToward arrival epsilon from 0.16m to 1e-5m because the caller passes per-frame displacement targets. Add production-shaped movement tests at 30/60/120 FPS and blocked sidestep.
+Base: ODYSSEY 2.6.1 enemy movement hotfix.
