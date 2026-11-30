@@ -31,6 +31,8 @@
 
 ## 開發與測試
 
+`npm test` 另外執行 `tools/test-enemy-animations.js`，驗證六種兵種的步態、瞄準穩定、武器後座、受擊姿態、Boss 蓄力、無人機側傾與實際 Transform 更新。
+
 ```bash
 npm install
 npm test
