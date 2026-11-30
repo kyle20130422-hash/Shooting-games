@@ -1,3 +1,3 @@
-ODYSSEY 2.7.1
-VEYRIAN DOMINION combat animation update.
-Adds role-specific gait, idle breathing, head tracking, weapon aiming/recoil, sniper cycling, heavy power-pack pulse, drone banking, stagger reactions and Overseer charge telegraphs. Existing 2.6.4 gameplay baseline, enemy silhouettes, hit zones, squad tactics and performance budgets are retained.
+ODYSSEY 2.8.0
+MECHANISED FRONTIER update.
+Adds a drivable human scout buggy, wave-three Veyrian hover skimmer, player-operated fixed heavy turret, interactive blast doors and cargo lifts. Vehicle combat, enemy projectile damage, hitscan targeting, collision footprints, map snapshot persistence and safe mount/dismount are covered by a mechanised regression suite.

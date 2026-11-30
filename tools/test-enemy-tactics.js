@@ -76,7 +76,7 @@ assert(targetApi.getEnemyTacticalTarget({canSeePlayer:true,group:{position:{x:4,
 
 // Exercise phase volleys and the final close-range slam rather than relying only on source patterns.
 const bossShots=[];const bossDamage=[];
-const bossCtx={V:testVector,player:{pos:{x:0,z:10}},camera:{position:{y:1.7}},fireEnemyProjectile:(enemy,dir,opts)=>bossShots.push({dir,opts}),damagePlayer:(amount,source)=>bossDamage.push({amount,source})};
+const bossCtx={V:testVector,player:{pos:{x:0,z:10}},camera:{position:{y:1.7}},getPlayerCombatTarget:()=>testVector(0,1.7,10),fireEnemyProjectile:(enemy,dir,opts)=>bossShots.push({dir,opts}),damagePlayer:(amount,source)=>bossDamage.push({amount,source})};
 const bossApi=vm.runInNewContext(extract('fireBossPhaseAttack')+'\n({fireBossPhaseAttack})',bossCtx);
 const boss={bossPhase:1,attackDamage:30,canSeePlayer:true,group:{position:testVector(0,0,0)}};
 bossApi.fireBossPhaseAttack(boss,12,0,1);assert(bossShots.length===5,'boss phase one fires five-shot aimed fan');

@@ -1,14 +1,8 @@
-ODYSSEY 2.7.1 regression summary
-- npm test: PASS
-- Main / preview / weapon-factory JavaScript syntax: PASS
-- 36 weapon models created and disposed; model budget retained: PASS
-- Five PvE maps and map scene branches: PASS
-- Lobby, weapon memory, background reload, E melee: PASS
-- Weapon optics, scope occlusion, directional damage: PASS
-- Enemy cover, flanking, heavy suppression, sniper routes, squad intel, Boss phases: PASS
-- Enemy movement 30/60/120 FPS micro-step movement: PASS
-- Enemy faction mesh budget, hit zones, drone fins, Boss aura: PASS
-- Player collision recovery and stair axis sizing: PASS
-- Slide movement and slide jump: PASS
-- Role animation profile and runtime transform integration: PASS
-- Real Windows gameplay/FPS acceptance remains outstanding.
+ODYSSEY PC 2.8.0 — MECHANISED FRONTIER
+Automated regression command: npm test
+Result: PASS (exit code 0)
+
+Coverage: main and preview syntax; 36 weapon models; five PvE maps; lobby and persistent two-slot weapon loadout; free E melee; scopes and hit feedback; enemy tactics and role animation; collision recovery; slide / slide jump; scout buggy, Veyrian skimmer, fixed turret, blast doors, cargo lift, active-collider filtering and map snapshot persistence.
+
+Local HTTP smoke test: index.html HTTP 200 (278648 bytes), weapon-preview.html HTTP 200.
+Real Windows gameplay and FPS acceptance remains outstanding.
