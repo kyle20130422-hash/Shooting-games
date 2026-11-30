@@ -17,7 +17,7 @@ function extract(marker){
   if(end<0)throw new Error('Incomplete '+marker);
   return html.slice(start,end);
 }
-const api=vm.runInNewContext(extract('function getEnemyAnimationPose(')+'\n'+extract('function updateEnemyAnimation(e,dt,actualMoveDistance){')+';({getEnemyAnimationPose,updateEnemyAnimation})');
+const api=vm.runInNewContext(extract('function getEnemyFacingYaw(')+'\n'+extract('function getEnemyAnimationPose(')+'\n'+extract('function updateEnemyAnimation(e,dt,actualMoveDistance){')+';({getEnemyFacingYaw,getEnemyAnimationPose,updateEnemyAnimation})');
 const walk=api.getEnemyAnimationPose('grunt',Math.PI/2,1,0,0,0,0,1);
 const idle=api.getEnemyAnimationPose('grunt',Math.PI/2,0,0,0,0,0,1);
 assert(Math.abs(walk.leftLeg)>Math.abs(idle.leftLeg),'Scout gait stops when idle and swings while moving');
@@ -42,14 +42,20 @@ for(const marker of ['updateEnemyAnimation(e,dt,Math.hypot(p.x-animStartX,p.z-an
 function vec(x=0,y=0,z=0){return {x,y,z,set(a,b,c){this.x=a;this.y=b;this.z=c;return this;},setScalar(v){this.x=this.y=this.z=v;return this;}};}
 const heavyEnemy={
  kind:'heavy',speed:1.48,moveBlend:0,aimBlend:0,attackPose:.8,hitPose:.2,cyclePose:0,walk:0,canSeePlayer:true,stagger:0,groundY:0,bossPhase:1,
- group:{position:vec(0,0,0),rotation:{x:0,y:0,z:0},userData:{
+ group:{position:vec(0,0,0),rotation:{x:0,y:1.1,z:0},userData:{poseRoot:{rotation:{x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z;}}},
   limbs:[{side:-1,leg:{rotation:{x:0}},arm:{rotation:{x:0,z:0}}},{side:1,leg:{rotation:{x:0}},arm:{rotation:{x:0,z:0}}}],
   animationParts:{weapon:{rotation:{x:0,y:0},position:vec(.58,1.12,-.36),userData:{basePosition:{x:.58,y:1.12,z:-.36}}},head:{rotation:{x:0,y:0}},powerPack:{scale:vec(1.25,1.25,.9)}},
   bossAura:null
  }}
 };
 api.updateEnemyAnimation(heavyEnemy,1/60,.025);
-assert(Number.isFinite(heavyEnemy.group.position.y)&&Number.isFinite(heavyEnemy.group.rotation.x),'runtime animation applies finite body transforms');
+assert(Number.isFinite(heavyEnemy.group.position.y)&&Number.isFinite(heavyEnemy.group.userData.poseRoot.rotation.x),'runtime animation applies finite body transforms to pose pivot');
+assert(heavyEnemy.group.rotation.x===0&&heavyEnemy.group.rotation.z===0&&heavyEnemy.group.rotation.y===1.1,'body animation cannot tilt or overwrite actor yaw root');
+assert(Number.isFinite(heavyEnemy.group.userData.poseRoot.rotation.z),'body pitch/roll remains on independent pose pivot');
+const northTurn=api.getEnemyFacingYaw(0,1,0,1/60,8),sameDirection=api.getEnemyFacingYaw(0,0,-1,1/60,8);
+assert(northTurn<0&&sameDirection===0,'enemy yaw follows target heading and remains stable when already aligned');
+const wrapTurn=api.getEnemyFacingYaw(Math.PI-.02,-.01,1,1/60,8);
+assert(wrapTurn>Math.PI-.02,'enemy yaw interpolation uses shortest path across the PI seam');
 assert(Math.abs(heavyEnemy.group.userData.limbs[0].leg.rotation.x)>0,'runtime animation drives articulated leg pivots');
 assert(heavyEnemy.group.userData.animationParts.weapon.position.y>1.12,'runtime recoil preserves heavy weapon mount height');
 assert(heavyEnemy.group.userData.animationParts.powerPack.scale.x>1.25,'runtime attack pulse animates heavy power pack');

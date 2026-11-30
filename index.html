@@ -98,6 +98,18 @@
 #vehicleHud b{color:#8effe9}
 .vehicleHealth{height:4px;background:rgba(255,255,255,.13);margin-top:6px}
 .vehicleHealth i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#d7a45d,#fff0b6)}
+#operationObjective{position:absolute;left:50%;top:48px;transform:translateX(-50%);max-width:min(80vw,620px);padding:6px 12px;border:1px solid rgba(103,231,218,.28);background:rgba(4,13,19,.7);color:#d8f8f2;font-size:10px;letter-spacing:1.25px;text-align:center;white-space:nowrap;pointer-events:none}
+#operationObjective b{color:#ffe1a0;margin-right:8px}
+#vehicleCockpit{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .18s;overflow:hidden}
+#vehicleCockpit.show{opacity:1}
+.cockpit-post{position:absolute;top:0;bottom:0;width:8.5vw;max-width:150px;background:linear-gradient(90deg,rgba(6,13,17,.96),rgba(28,45,49,.88) 68%,rgba(8,17,22,.34));border-inline:1px solid rgba(105,151,154,.34);box-shadow:0 0 30px rgba(0,0,0,.48)}
+.cockpit-post.left{left:0;transform:skewY(-4deg) translateX(-15%)}
+.cockpit-post.right{right:0;transform:scaleX(-1) skewY(-4deg) translateX(-15%)}
+.cockpit-dash{position:absolute;left:0;right:0;bottom:0;height:11.5vh;min-height:72px;background:linear-gradient(180deg,rgba(13,25,30,.05),rgba(5,11,15,.94) 24%,#080e12);border-top:1px solid rgba(110,169,166,.34);display:flex;align-items:center;justify-content:space-between;padding:18px clamp(24px,12vw,190px) 8px;color:#9db9b9;font:10px/1.2 Consolas,monospace;letter-spacing:1.4px}
+.cockpit-dash strong{font-size:clamp(16px,2vw,25px);color:#9ffff0;text-shadow:0 0 12px rgba(94,245,222,.32)}
+body.vehicleMode #weaponHud,body.vehicleMode #equipmentHud{opacity:0}
+body.vehicleMode #vehicleHud{bottom:12.5vh}
+body.vehicleMode #interactionPrompt{display:none}
 </style>
 </head>
 <body>
@@ -105,14 +117,14 @@
 <canvas id="game"></canvas>
 <div id="hud">
   <div id="topLeft">
-    <div id="mission">ODYSSEY // FRONTIER TRAINING ZONE</div>
+    <div id="mission">ODYSSEY // FRONTIER TRAINING ZONE</div><div id="operationObjective" aria-live="polite"><b>OPERATION BLACKOUT</b> 清除敵軍，摧毀通訊中繼站並撤離</div>
     <div class="hudCard"><div class="hudLabel">ENERGY SHIELD / 能量護盾</div><div class="hudValue" id="shieldText">100</div><div class="bar"><i id="shieldBar"></i></div></div>
     <div class="hudCard"><div class="hudLabel">VITALITY / 生命值</div><div class="hudValue" id="healthText">100</div><div class="bar"><i id="healthBar"></i></div></div>
   </div>
   <div id="topRight"><div id="waveCard"><div class="hudLabel">COMBAT WAVE</div><div id="waveNumber">01</div><div class="hudLabel" id="enemyCount">HOSTILES 03</div></div><div id="mapWrap"><canvas id="map" width="128" height="128"></canvas></div></div>
   <div id="bottomLeft"><div class="bottomStat"><div class="hudLabel">ELIMINATIONS</div><div class="hudValue" id="killsText">000</div></div><div class="bottomStat"><div class="hudLabel">SHIELD STATUS</div><div class="hudValue" id="shieldState">STABLE</div></div></div>
   <div id="weaponHud"><div id="weaponSlot">WEAPON SLOT 02 / 02</div><div id="weaponName">M-9 SERVICE PISTOL</div><div id="weaponSub">SIDEARM / SEMI-AUTO</div><div id="ammo">12 <small>/ 72</small></div></div>
-  <div id="crosshair"></div><div id="hitmark">×</div><div id="equipmentHud">爪鉤 <b>F</b>　|　破片手榴彈 <b>Q × 3</b>　|　推進器 <b>C</b></div><div id="scope"></div><div id="shieldFlash"></div><div id="damage"></div><div id="damageDirection"><i id="damageDirectionArrow" class="arrow"></i></div><div id="shieldBreakText">SHIELDS DEPLETED</div><div id="movementState"></div><div id="reloadMsg">RELOADING</div><div id="interactionPrompt"></div><div id="vehicleHud"></div><div id="toast"></div><div id="centerMsg"></div>
+  <div id="crosshair"></div><div id="hitmark">×</div><div id="equipmentHud">爪鉤 <b>F</b>　|　破片手榴彈 <b>Q × 3</b>　|　推進器 <b>C</b></div><div id="scope"></div><div id="shieldFlash"></div><div id="damage"></div><div id="damageDirection"><i id="damageDirectionArrow" class="arrow"></i></div><div id="shieldBreakText">SHIELDS DEPLETED</div><div id="movementState"></div><div id="reloadMsg">RELOADING</div><div id="interactionPrompt"></div><div id="vehicleHud"></div><div id="vehicleCockpit"><div class="cockpit-post left"></div><div class="cockpit-post right"></div><div class="cockpit-dash"><span>ODYSSEY // SCOUT VEHICLE</span><strong id="vehicleSpeed">000 KM/H</strong></div></div><div id="toast"></div><div id="centerMsg"></div>
 </div>
 <div id="audioPanel"><button id="audioToggle" type="button">音效：開啟</button><label>音量 <input id="audioVolume" type="range" min="0" max="100" value="55"></label><span id="audioState">55%</span><span id="perfReadout">FPS --</span></div>
 <div id="overlay">
@@ -1387,9 +1399,56 @@ const MAP_CATALOG=[
  {id:'verdant',name:'翠影遺跡',code:'VERDANT EXPANSE',biome:'異星叢林遺跡',background:0x526e58,fog:0x647f62,fogNear:34,fogFar:102,desc:'遠古石柱、根系掩體、林間高台與遺跡環廊。視線被植被與石構切割。'},
  {id:'frostline',name:'極地陣列',code:'FROSTLINE ARRAY',biome:'冰原研究站',background:0x91b2c0,fog:0xb6d3dd,fogNear:28,fogFar:92,desc:'冰脊、通訊塔、冷卻槽與雪地機庫。長距離射線與狹窄通道並存。'}
 ];
+let missionRelay=null,missionExtraction=null;
+let operationState={stage:"secure",holdRemaining:35,completed:false};
+function getNextOperationStage(stage,context={}){
+  if(stage==="secure"&&context.wave>0&&context.enemiesRemaining===0)return "relay";
+  if(stage==="relay"&&context.relayHealth<=0)return "hold";
+  if(stage==="hold"&&context.holdRemaining<=0)return "extract";
+  return stage;
+}
+function setVehicleCockpit(enabled){
+  const active=!!enabled;document.body.classList.toggle("vehicleMode",active);
+  const cockpit=$("vehicleCockpit");if(cockpit)cockpit.classList.toggle("show",active);
+  if(!active&&$("vehicleSpeed"))$("vehicleSpeed").textContent="000 KM/H";
+}
+function resetOperation(){
+  operationState={stage:"secure",holdRemaining:35,completed:false};
+  if(missionRelay){missionRelay.health=missionRelay.maxHealth;missionRelay.group.visible=true;missionRelay.collider.active=true;missionRelay.core.material=facilityShared.glow;missionRelay.core.scale.setScalar(1);}
+  if(missionExtraction)missionExtraction.group.visible=false;
+  updateOperationHUD();
+}
+function damageMissionRelay(amount){
+  if(operationState.stage!=="relay"||!missionRelay||missionRelay.health<=0)return false;
+  missionRelay.health=Math.max(0,missionRelay.health-amount);missionRelay.core.scale.setScalar(.85+missionRelay.health/missionRelay.maxHealth*.3);
+  if(missionRelay.health<=0){missionRelay.group.visible=false;missionRelay.collider.active=false;buildColliderGrid();rebuildTacticalNodes();toast("敵軍通訊中繼站已摧毀 // SIGNAL BLACKOUT");soundExplosion();}
+  updateOperationHUD();return true;
+}
+function updateOperationHUD(){
+  const el=$("operationObjective");if(!el)return;
+  const labels={secure:"清除初始敵軍編隊",relay:"摧毀維爾通訊中繼站　"+(missionRelay?Math.ceil(missionRelay.health):0)+"/"+(missionRelay?missionRelay.maxHealth:320)+" HP",hold:"守住陣地　"+Math.ceil(operationState.holdRemaining)+" 秒",extract:"前往撤離信標，靠近後按 E 撤離",complete:"BLACKOUT 行動完成"};
+  el.innerHTML="<b>OPERATION BLACKOUT</b> "+(labels[operationState.stage]||labels.secure);
+}
+function updateOperation(dt){
+  if(!running||dead||operationState.completed)return;
+  if(operationState.stage==="hold")operationState.holdRemaining=Math.max(0,operationState.holdRemaining-dt);
+  const next=getNextOperationStage(operationState.stage,{wave,enemiesRemaining:enemies.length,relayHealth:missionRelay?.health??320,holdRemaining:operationState.holdRemaining});
+  if(next!==operationState.stage){operationState.stage=next;
+    if(next==="relay"){toast("區域暫時安全 // 找出並摧毀敵軍通訊中繼站");if(missionRelay){missionRelay.group.visible=true;missionRelay.collider.active=true;}buildColliderGrid();rebuildTacticalNodes();}
+    else if(next==="hold")toast("通訊中繼站失效 // 維爾軍團正在反撲，守住陣地 35 秒");
+    else if(next==="extract"){if(missionExtraction)missionExtraction.group.visible=true;toast("防線已穩住 // 撤離信標已啟動，前往指定位置");}
+  }
+  updateOperationHUD();
+}
+function completeOperation(){
+  if(operationState.stage!=="extract"||operationState.completed)return false;
+  operationState.stage="complete";operationState.completed=true;player.score+=2500;running=false;paused=false;staticFrameNeeded=true;mouseFireHeld=false;document.exitPointerLock?.();
+  showOverlay("OPERATION COMPLETE","BLACKOUT // 戰場通訊已切斷","你已摧毀維爾軍團通訊中繼站，成功守住撤離窗口並完成撤離。已獲得 2,500 作戰評分。","重新部署　/　REDEPLOY");
+  $("operationObjective").innerHTML="<b>BLACKOUT COMPLETE</b> 任務完成　｜　作戰評分 +2,500";return true;
+}
 function captureActiveMapSnapshot(){
  mapSnapshots.set(activeMapId,{
-  root:worldRoot,colliders:colliders.slice(),grappleTargets:grappleTargets.slice(),jumpPads:jumpPads.slice(),pickups:pickups.slice(),interactiveStructures:interactiveStructures.slice(),
+  root:worldRoot,colliders:colliders.slice(),grappleTargets:grappleTargets.slice(),jumpPads:jumpPads.slice(),pickups:pickups.slice(),interactiveStructures:interactiveStructures.slice(),missionRelay,missionExtraction,
   spawnPoints:spawnPoints.map(p=>p.slice()),spawn:{...mapSpawn},pickupSpawns:mapPickupSpawns.map(p=>({...p})),sunLight
  });
 }
@@ -1400,6 +1459,7 @@ function restoreMapSnapshot(id,snapshot){
  jumpPads.splice(0,jumpPads.length,...snapshot.jumpPads);
  pickups.splice(0,pickups.length,...snapshot.pickups);
  interactiveStructures.splice(0,interactiveStructures.length,...(snapshot.interactiveStructures||[]));
+ missionRelay=snapshot.missionRelay||null;missionExtraction=snapshot.missionExtraction||null;
  spawnPoints=snapshot.spawnPoints.map(p=>p.slice());mapSpawn={...snapshot.spawn};mapPickupSpawns=snapshot.pickupSpawns.map(p=>({...p}));sunLight=snapshot.sunLight;
 }
 // ------------------------------------------------------------
@@ -1475,6 +1535,21 @@ function buildInteractiveFacilitiesForMap(mapId){
   const liftCollider={minX:liftSite.x-1.82,maxX:liftSite.x+1.82,minZ:liftSite.z-1.82,maxZ:liftSite.z+1.82,minY:.03,maxY:.37,active:true,liftPlatform:true};
   colliders.push(liftCollider);
   interactiveStructures.push({kind:'lift',x:liftSite.x,z:liftSite.z,root:liftRoot,platform,collider:liftCollider,y:0,targetY:0,topY:5.2,speed:2.4,mapId});
+
+  const relaySite=findFacilitySite([[0,16],[16,0],[-16,0],[0,-26],[24,14],[-24,14]],1.35,1.35);
+  const relayRoot=new THREE.Group();relayRoot.name="ODYSSEY_VEYR_COMMS_RELAY";relayRoot.userData.isMissionRelay=true;relayRoot.position.set(relaySite.x,0,relaySite.z);worldRoot.add(relayRoot);
+  facilityMesh(relayRoot,0,1.05,0,1.35,2.1,1.35,facilityShared.dark);facilityMesh(relayRoot,0,2.22,0,1.65,.18,1.65,facilityShared.trim);
+  for(const side of [-1,1])facilityMesh(relayRoot,side*.78,1.35,0,.16,2.65,.16,facilityShared.armor);
+  const relayCore=new THREE.Mesh(new THREE.OctahedronGeometry(.62,1),facilityShared.glow);relayCore.position.set(0,1.55,-.78);relayRoot.add(relayCore);
+  const relayRing=new THREE.Mesh(new THREE.TorusGeometry(.82,.055,7,20),facilityShared.glow);relayRing.position.set(0,1.55,0);relayRing.rotation.x=Math.PI/2;relayRoot.add(relayRing);
+  const relayCollider={minX:relaySite.x-1.08,maxX:relaySite.x+1.08,minZ:relaySite.z-1.08,maxZ:relaySite.z+1.08,minY:0,maxY:2.85,active:true,missionRelay:true};colliders.push(relayCollider);
+  missionRelay={group:relayRoot,core:relayCore,x:relaySite.x,z:relaySite.z,health:320,maxHealth:320,collider:relayCollider,mapId};
+  const extractionSite=findFacilitySite([[26,-16],[-26,-16],[26,18],[-26,18],[0,34],[34,0],[-34,0]],1.1,1.1);
+  const extractionRoot=new THREE.Group();extractionRoot.name="ODYSSEY_EXTRACTION_BEACON";extractionRoot.position.set(extractionSite.x,0,extractionSite.z);worldRoot.add(extractionRoot);
+  facilityMesh(extractionRoot,0,.22,0,1.55,.44,1.55,facilityShared.dark);
+  const extractionRing=new THREE.Mesh(new THREE.TorusGeometry(1.12,.075,8,28),facilityShared.trim);extractionRing.rotation.x=Math.PI/2;extractionRing.position.y=.5;extractionRoot.add(extractionRing);
+  facilityMesh(extractionRoot,0,2.05,0,.22,3.1,.22,facilityShared.glow);extractionRoot.visible=false;
+  missionExtraction={group:extractionRoot,x:extractionSite.x,z:extractionSite.z,mapId};
 }
 function toggleFacilityDoor(door){
   if(!door)return false;
@@ -1657,8 +1732,8 @@ function activateBattleMap(id){
  }
  player.pos.set(mapSpawn.x,mapSpawn.y,mapSpawn.z);player.lastSafePos.set(mapSpawn.x,0,mapSpawn.z);player.lastSafeGroundY=mapSpawn.y||0;player.yaw=mapSpawn.yaw||0;player.pitch=0;player.groundY=mapSpawn.y||0;player.jumpY=0;player.vy=0;player.grounded=true;
  camera.position.set(player.pos.x,player.eye,player.pos.z);camera.rotation.set(0,player.yaw,0,'YXZ');camera.fov=78;camera.updateProjectionMatrix();
- resetVehicleSystemsForMap();
- const mission=$('mission');if(mission)mission.textContent=`ODYSSEY // ${def.code}`;
+ resetVehicleSystemsForMap();resetOperation();
+ const mission=$('mission');if(mission)mission.textContent=`ODYSSEY // ${def.code}`;updateOperationHUD();
  return true;
 }
 function renderMapCatalog(){
@@ -1796,7 +1871,7 @@ function resetVehicleSystemsForMap(){
 function resetVehiclesForCombat(){
   for(const v of vehicles){v.health=v.maxHealth;v.speed=0;v.velocity=0;v.yaw=0;v.group.position.set(v.originalX,v.type==='skimmer'?2.7:0,v.originalZ);v.group.rotation.set(0,0,0);v.group.visible=true;v.active=v.owner==='player';v.fireCooldown=.6;}
   for(const t of turrets){t.health=t.maxHealth;t.mounted=false;t.group.visible=true;t.pivot.rotation.set(0,0,0);}
-  player.vehicle=null;player.mountedTurret=null;
+  player.vehicle=null;player.mountedTurret=null;setVehicleCockpit(false);
   if(weaponPivot)weaponPivot.visible=true;
 }
 function playerNearVehicle(x,z,ignore=null,radius=.95){
@@ -1820,25 +1895,25 @@ function mountVehicle(v){
   if(!v||v.owner!=='player'||v.health<=0||player.vehicle||player.mountedTurret)return false;
   player.vehicle=v;v.active=true;v.speed=0;v.velocity=0;v.yaw=player.yaw;
   player.pos.set(v.group.position.x,0,v.group.position.z);player.groundY=0;player.jumpY=0;player.grounded=true;player.slideTime=0;player.slideVelocity.set(0,0,0);clearGrapple();setAim(false);
-  if(weaponPivot)weaponPivot.visible=false;
+  if(weaponPivot)weaponPivot.visible=false;setVehicleCockpit(true);
   $('vehicleHud').classList.add('show');toast('已進入偵察越野車 // DRIVE READY');return true;
 }
 function exitVehicle(destroyed=false){
   const v=player.vehicle;if(!v)return false;
   const origin=v.group.position.clone();const point=getSafeDismountPoint(origin,v.yaw);
   player.vehicle=null;player.pos.set(point.x,0,point.z);player.groundY=0;player.jumpY=0;player.vy=0;player.grounded=true;player.yaw=v.yaw;player.lastSafePos.set(point.x,0,point.z);player.lastSafeGroundY=0;
-  if(weaponPivot)weaponPivot.visible=true;
+  if(weaponPivot)weaponPivot.visible=true;setVehicleCockpit(false);
   $('vehicleHud').classList.remove('show');if(destroyed)toast('載具失能 // 緊急撤離');else toast('離開載具 // DISMOUNTED');return true;
 }
 function mountTurret(t){
   if(!t||t.health<=0||player.vehicle||player.mountedTurret)return false;
-  player.mountedTurret=t;t.mounted=true;player.pos.set(t.x,0,t.z);player.groundY=0;player.jumpY=0;player.grounded=true;player.yaw=t.pivot.rotation.y||player.yaw;setAim(false);if(weaponPivot)weaponPivot.visible=false;
+  player.mountedTurret=t;t.mounted=true;player.pos.set(t.x,0,t.z);player.groundY=0;player.jumpY=0;player.grounded=true;player.yaw=t.pivot.rotation.y||player.yaw;setAim(false);if(weaponPivot)weaponPivot.visible=false;setVehicleCockpit(false);
   $('vehicleHud').classList.add('show');toast('固定砲塔已接管 // EMPLACED GUN');return true;
 }
 function exitTurret(){
   const t=player.mountedTurret;if(!t)return false;t.mounted=false;player.mountedTurret=null;
   const p=getSafeDismountPoint(V(t.x,0,t.z),player.yaw);player.pos.set(p.x,0,p.z);player.groundY=0;player.lastSafePos.set(p.x,0,p.z);
-  if(weaponPivot)weaponPivot.visible=true;$('vehicleHud').classList.remove('show');toast('離開固定砲塔');return true;
+  if(weaponPivot)weaponPivot.visible=true;setVehicleCockpit(false);$('vehicleHud').classList.remove('show');toast('離開固定砲塔');return true;
 }
 function findInteraction(){
   if(player.vehicle)return {kind:'vehicleExit',label:'離開偵察越野車',distance:0};
@@ -1847,6 +1922,7 @@ function findInteraction(){
   for(const v of vehicles){if(v.owner!=='player'||v.health<=0)continue;const d=Math.hypot(player.pos.x-v.group.position.x,player.pos.z-v.group.position.z);if(d<3.8&&(!best||d<best.distance))best={kind:'vehicle',target:v,label:'進入偵察越野車',distance:d};}
   for(const t of turrets){if(t.health<=0)continue;const d=Math.hypot(player.pos.x-t.x,player.pos.z-t.z);if(d<3.5&&(!best||d<best.distance))best={kind:'turret',target:t,label:'操作固定重型砲塔',distance:d};}
   for(const item of interactiveStructures){const d=Math.hypot(player.pos.x-item.x,player.pos.z-item.z);const range=item.kind==='door'?4.4:3.8;if(d<range&&(!best||d<best.distance))best={kind:item.kind,target:item,label:item.kind==='door'?(item.open?'關閉基地防爆門':'開啟基地防爆門'):(item.targetY>.5?'召回升降台':'呼叫升降台'),distance:d};}
+  if(operationState.stage==='extract'&&missionExtraction){const d=Math.hypot(player.pos.x-missionExtraction.x,player.pos.z-missionExtraction.z);if(d<5&&(!best||d<best.distance))best={kind:'extract',target:missionExtraction,label:'啟動撤離並完成 BLACKOUT 行動',distance:d};}
   return best;
 }
 function interactNearby(){
@@ -1857,6 +1933,7 @@ function interactNearby(){
   if(item.kind==='turret')return mountTurret(item.target);
   if(item.kind==='door')return toggleFacilityDoor(item.target);
   if(item.kind==='lift')return toggleCargoLift(item.target);
+  if(item.kind==='extract')return completeOperation();
   return false;
 }
 function updateInteractionPrompt(){
@@ -1888,6 +1965,7 @@ function fireMountedVehicleGun(){
   createTracer(origin,end,0xffd28a,{model:'rifle'});soundWeaponFire('rifle');
   if(hit.target){damageEnemy(hit.target,29);showHit(false);soundHitConfirmed();}
   if(hit.vehicleTarget){if(hit.vehicleTarget.owner==='enemy')damageVehicle(hit.vehicleTarget,29);createWeaponImpact(end,0xffd28a,'heavy',dir.clone().negate());}
+  if(hit.relayTarget){damageMissionRelay(29);createWeaponImpact(end,0xffd28a,'energy',dir.clone().negate());}
 }
 function fireMountedTurret(){
   if(!player.mountedTurret||fireWait>0)return;fireWait=.22;const t=player.mountedTurret;
@@ -1896,7 +1974,11 @@ function fireMountedTurret(){
   createTracer(origin,end,0x75f4e8,{model:'beam'});soundWeaponFire('beam');
   if(hit.target){damageEnemy(hit.target,54);showHit(false);soundHitConfirmed();}
   if(hit.vehicleTarget){if(hit.vehicleTarget.owner==='enemy')damageVehicle(hit.vehicleTarget,54);createWeaponImpact(end,0x75f4e8,'heavy',dir.clone().negate());}
+  if(hit.relayTarget){damageMissionRelay(54);createWeaponImpact(end,0x75f4e8,'energy',dir.clone().negate());}
 }
+function getVehicleSteeringYaw(yaw,steer,speed,dt){if(Math.abs(speed)<=.4||!steer)return yaw;return yaw-steer*dt*(.55+Math.min(1,Math.abs(speed)/9))*Math.sign(speed);}
+function getVehicleFootprintSamples(x,z,yaw){const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw),sample=(side,forward,radius)=>({x:x+rx*side+fx*forward,z:z+rz*side+fz*forward,radius});return [sample(0,0,.78),sample(-.94,1.48,.48),sample(.94,1.48,.48),sample(-.94,-1.48,.48),sample(.94,-1.48,.48)];}
+function isVehicleFootprintBlocked(x,z,yaw){return getVehicleFootprintSamples(x,z,yaw).some(p=>isBlocked(p.x,p.z,p.radius,0,1.72));}
 function updateVehicleDriving(dt){
   const v=player.vehicle;if(!v)return;
   const throttle=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
@@ -1907,20 +1989,18 @@ function updateVehicleDriving(dt){
   v.velocity+=Math.sign(target-v.velocity)*Math.min(Math.abs(target-v.velocity),accel*dt);
   if(throttle===0)v.velocity*=Math.exp(-1.6*dt);
   if(Math.abs(v.velocity)<.08)v.velocity=0;
-  if(Math.abs(v.velocity)>.4)v.yaw+=steer*dt*(.55+Math.min(1,Math.abs(v.velocity)/9))*Math.sign(v.velocity);
+  v.yaw=getVehicleSteeringYaw(v.yaw,steer,v.velocity,dt);
   const forwardX=-Math.sin(v.yaw),forwardZ=-Math.cos(v.yaw);
   const nx=v.group.position.x+forwardX*v.velocity*dt,nz=v.group.position.z+forwardZ*v.velocity*dt;
-  let blocked=isBlocked(nx,nz,1.42,0,1.72);
+  let blocked=isVehicleFootprintBlocked(nx,nz,v.yaw);
   for(const other of vehicles){if(other===v||other.health<=0)continue;if(Math.hypot(nx-other.group.position.x,nz-other.group.position.z)<2.75)blocked=true;}
   if(blocked){v.velocity*=Math.exp(-7*dt);soundTone(90,60,.05,'square',.025,0,'lowpass',180);}
   else v.group.position.set(nx,0,nz);
   v.group.rotation.y=v.yaw;v.group.userData.wheels?.forEach(w=>{w.rotation.x+=v.velocity*dt/Math.max(.25,.55);});
   if(v.group.userData.gunPivot){v.group.userData.gunPivot.rotation.y=player.yaw-v.yaw;}
-  player.pos.set(v.group.position.x,0,v.group.position.z);player.groundY=0;player.jumpY=0;player.grounded=true;// Camera aim remains independent from the vehicle steering angle.
-  const back=V(Math.sin(v.yaw)*6.4,0,Math.cos(v.yaw)*6.4);
-  camera.position.set(v.group.position.x+back.x,3.25,v.group.position.z+back.z);
-  const look=V(v.group.position.x+forwardX*1.8,1.38,v.group.position.z+forwardZ*1.8);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
-  camera.rotation.z=steer*.035*Math.min(1,Math.abs(v.velocity)/8);
+  player.pos.set(v.group.position.x,0,v.group.position.z);player.groundY=0;player.jumpY=0;player.grounded=true;// First-person driver eye; mouse aim remains independent from steering.
+  const driverEye=v.group.localToWorld(V(0,1.68,.20));camera.position.copy(driverEye);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');
+  const speed=$("vehicleSpeed");if(speed)speed.textContent=String(Math.round(Math.abs(v.velocity)*3.6)).padStart(3,"0")+" KM/H";
   if(v.group.userData.headlamp)v.group.userData.headlamp.material=vehicleMats.engine;
 }
 function updateMountedTurret(dt){
@@ -2471,6 +2551,7 @@ function makeEnemy(kind='grunt'){
   const bg=new THREE.Mesh(new THREE.PlaneGeometry(1.04,.105),healthDark);bar.add(bg);
   const fill=new THREE.Mesh(new THREE.PlaneGeometry(1,.068),healthFillMat);fill.position.z=.012;bar.add(fill);root.add(bar);
   root.userData.healthFill=fill;root.userData.healthBar=bar;root.userData.isElite=kind==='elite';
+  const poseRoot=new THREE.Group();poseRoot.name='VEYR_POSE_ROOT';for(const child of [...root.children]){if(child===bar)continue;root.remove(child);poseRoot.add(child);}root.add(poseRoot);root.userData.poseRoot=poseRoot;
   return {model:root,cfg:c};
 }
 function spawnWave(){
@@ -2645,6 +2726,7 @@ function addExplosion(pos,radius=4,damage=80){
   else{disposeDynamicObject(group);}
   for(let enemyIndex=enemies.length-1;enemyIndex>=0;enemyIndex--){const e=enemies[enemyIndex];const d=e.group.position.distanceTo(pos);if(d<radius+1){const amount=damage*Math.max(.18,1-d/(radius+1));damageEnemy(e,amount);}}
   for(const v of vehicles){if(v.health<=0)continue;const d=v.group.position.distanceTo(pos);if(d<radius+1.5&&!(player.vehicle===v&&d<1.5)){damageVehicle(v,damage*Math.max(.12,1-d/(radius+1.5))*.72);}}
+  if(operationState.stage==='relay'&&missionRelay){const relayDistance=Math.hypot(missionRelay.x-pos.x,missionRelay.z-pos.z);if(relayDistance<radius+1.4)damageMissionRelay(damage*Math.max(.12,1-relayDistance/(radius+1.4))*.7);}
   const dist=player.pos.distanceTo(V(pos.x,0,pos.z));if(dist<radius+2&&pos.y<3)damagePlayer(9*(1-dist/(radius+2)),pos);
 }
 function damageEnemy(e,amount){
@@ -2786,19 +2868,24 @@ function raycastShot(shotDir,maxRange=65){
   raycaster.ray.origin.copy(camera.position);raycaster.ray.direction.copy(shotDir);
   const hitList=raycaster.intersectObjects(enemies.map(e=>e.group),true);
   const vehicleHitList=raycaster.intersectObjects(vehicles.filter(v=>v.health>0&&v.group.visible).map(v=>v.group),true);
+  const relayHitList=operationState.stage==='relay'&&missionRelay?.group.visible?raycaster.intersectObjects([missionRelay.group],true):[];
   let target=null,hitPoint=camera.position.clone().add(shotDir.clone().multiplyScalar(maxRange));
   let nearestBlock=maxRange;
   for(const c of colliders){
-    if(c.active===false)continue;
+    if(c.active===false||(c.missionRelay&&operationState.stage==='relay'))continue;
     const box=new THREE.Box3(V(c.minX,c.minY,c.minZ),V(c.maxX,c.maxY,c.maxZ));
     const point=raycaster.ray.intersectBox(box,new THREE.Vector3());
     if(point){const distance=point.distanceTo(camera.position);if(distance>.05&&distance<nearestBlock){nearestBlock=distance;hitPoint.copy(point);}}
   }
   if(shotDir.y<-.0001){const floorDistance=-camera.position.y/shotDir.y;if(floorDistance>0&&floorDistance<nearestBlock){nearestBlock=floorDistance;hitPoint.copy(camera.position).addScaledVector(shotDir,floorDistance);}}
-  let hitZone=null,vehicleTarget=null;
+  let hitZone=null,vehicleTarget=null,relayTarget=null;
   const enemyHit=hitList.find(h=>h.distance<nearestBlock)||null;
   const vehicleHit=vehicleHitList.find(h=>h.distance<nearestBlock)||null;
-  if(vehicleHit&&(!enemyHit||vehicleHit.distance<enemyHit.distance)){
+  const relayHit=relayHitList.find(h=>h.distance<nearestBlock)||null;
+  if(relayHit&&(!enemyHit||relayHit.distance<enemyHit.distance)&&(!vehicleHit||relayHit.distance<vehicleHit.distance)){
+    let node=relayHit.object;while(node&&!node.userData.isMissionRelay)node=node.parent;
+    if(node===missionRelay?.group){relayTarget=missionRelay;hitPoint.copy(relayHit.point);}
+  }else if(vehicleHit&&(!enemyHit||vehicleHit.distance<enemyHit.distance)){
     let node=vehicleHit.object;while(node&&!node.userData.isVehicle)node=node.parent;
     vehicleTarget=vehicles.find(v=>v.group===node)||null;hitPoint.copy(vehicleHit.point);
   }else if(enemyHit){
@@ -2807,7 +2894,7 @@ function raycastShot(shotDir,maxRange=65){
     let zoneNode=ob;while(zoneNode&&zoneNode!==node&&!zoneNode.userData.hitZone)zoneNode=zoneNode.parent;
     hitZone=zoneNode?.userData.hitZone||null;
   }
-  return {target,vehicleTarget,hitPoint,hitZone};
+  return {target,vehicleTarget,relayTarget,hitPoint,hitZone};
 }
 function fireMelee(w,dir){
   const origin=V(player.pos.x,camera.position.y-.15,player.pos.z);let hits=[];
@@ -2923,6 +3010,7 @@ function fire(){
       if(count<=3||i===0||i===count-1)createTracer(origin,hit.hitPoint,tint,w);
       if(hit.target){const headMultiplier=getHeadshotMultiplier(hit.target.kind,hit.hitZone);damageByTarget.set(hit.target,(damageByTarget.get(hit.target)||0)+w.damage*headMultiplier);if(hit.hitZone==='head'||hit.hitZone==='core')anyHeadshot=true;anyHit=true;createWeaponImpact(hit.hitPoint,w.color||tint,w.model==='needler'?'needle':(w.model==='sniper'||w.model==='beam'||hit.hitZone)?'heavy':(['plasma','needler','beam'].includes(w.model)?'energy':'kinetic'),shotDir.clone().negate());}
       if(hit.vehicleTarget){anyHit=true;if(hit.vehicleTarget.owner==='enemy')damageVehicle(hit.vehicleTarget,w.damage*(w.model==='sniper'?1.5:1));createWeaponImpact(hit.hitPoint,w.color||tint,'heavy',shotDir.clone().negate());}
+      if(hit.relayTarget){anyHit=true;damageMissionRelay(w.damage);createWeaponImpact(hit.hitPoint,w.color||tint,'energy',shotDir.clone().negate());}
     }
     for(const [target,damage] of damageByTarget){damageEnemy(target,damage);}
     if(anyHit){showHit(false,anyHeadshot);soundHitConfirmed();if(anyHeadshot)soundHeadshot();}
@@ -3204,12 +3292,12 @@ function updateEnemyAnimation(e,dt,actualMoveDistance){
   if(anim?.core){const pulse=1+.08*Math.sin(e.walk*1.35)+pose.recoil*.09;anim.core.scale.set(pulse,pulse,pulse*.96);}
   if(anim?.crownGlow){anim.crownGlow.rotation.y+=dt*.8;anim.crownGlow.rotation.z=pose.crownTilt;}
   if(e.group.userData.bossAura){e.group.userData.bossAura.rotation.z+=dt*pose.auraRate;e.group.userData.bossAura.scale.setScalar(e.bossPhase===3?1.18+.12*Math.sin(e.walk*2.4):e.bossPhase===2?1.08:1);}
-  e.group.rotation.x=pose.bodyPitch;
-  e.group.rotation.z=e.kind==='drone'?pose.droneBank:pose.bodyRoll;
+  const poseRoot=e.group.userData.poseRoot||e.group;poseRoot.rotation.set(pose.bodyPitch,0,e.kind==='drone'?pose.droneBank:pose.bodyRoll,'XYZ');
   if(e.kind!=='drone')e.group.position.y=(e.groundY||0)+Math.abs(Math.sin(e.walk))*.028*e.moveBlend;
   else e.group.position.y=3.3+Math.sin(e.walk*.7)*.38+pose.dronePitch*.12;
   return pose;
 }
+function getEnemyFacingYaw(currentYaw,dirX,dirZ,dt,turnRate=8){if(Math.hypot(dirX,dirZ)<1e-7)return currentYaw;const targetYaw=Math.atan2(-dirX,-dirZ);let delta=(targetYaw-currentYaw+Math.PI)%(Math.PI*2);if(delta<0)delta+=Math.PI*2;delta-=Math.PI;return currentYaw+delta*(1-Math.exp(-turnRate*Math.max(0,dt)));}
 function updateEnemies(dt){
   updateSquadCoordination(dt);
   for(const e of enemies){
@@ -3323,7 +3411,8 @@ function updateEnemies(dt){
         const nx=p.x+moveX,nz=p.z+moveZ;if(!isBlocked(nx,p.z,.42,p.y,1.1))p.x=nx;if(!isBlocked(p.x,nz,.42,p.y,1.1))p.z=nz;
       }else{moveEnemyToward(e,p.x+moveX,p.z+moveZ,Math.max(1,Math.hypot(moveX,moveZ)/Math.max(dt,.001)),dt);}
     }
-    e.group.rotation.y=Math.atan2(-dirX,-dirZ);
+    const faceX=e.canSeePlayer?actualDx:(Math.abs(moveX)+Math.abs(moveZ)>.0001?moveX:dx),faceZ=e.canSeePlayer?actualDz:(Math.abs(moveX)+Math.abs(moveZ)>.0001?moveZ:dz);
+    e.group.rotation.y=getEnemyFacingYaw(e.group.rotation.y,faceX,faceZ,dt,e.kind==='drone'?10:7.5);
     updateEnemyAnimation(e,dt,Math.hypot(p.x-animStartX,p.z-animStartZ));
     e.group.userData.healthBar.lookAt(camera.position);
     if(e.hitFlash>0)e.hitFlash-=dt;
@@ -3424,6 +3513,8 @@ function drawMap(){
   for(const e of enemies){g.fillStyle=({grunt:'#ff9d5e',elite:'#d18cff',heavy:'#60e3d1',sniper:'#ffe08a',drone:'#69cfff',boss:'#ffd06e'})[e.kind]||'#ff6575';g.beginPath();g.arc(xy(e.group.position.x),xy(e.group.position.z),(e.kind==='heavy'||e.kind==='boss')?4.2:2.8,0,Math.PI*2);g.fill();}
   for(const a of grappleTargets){g.fillStyle='#65fff0';g.fillRect(xy(a.position.x)-1.5,xy(a.position.z)-1.5,3,3);}
   for(const v of vehicles){if(v.health<=0)continue;g.fillStyle=v.owner==='enemy'?'#ff6479':'#79fff0';g.fillRect(xy(v.group.position.x)-3,xy(v.group.position.z)-3,6,6);}
+  if(missionRelay?.group.visible){g.fillStyle='#ff6579';g.fillRect(xy(missionRelay.x)-4,xy(missionRelay.z)-4,8,8);}
+  if(operationState.stage==='extract'&&missionExtraction?.group.visible){g.fillStyle='#9effdf';g.beginPath();g.arc(xy(missionExtraction.x),xy(missionExtraction.z),4,0,Math.PI*2);g.fill();}
   for(const t of turrets){g.fillStyle='#ffe09a';g.beginPath();g.arc(xy(t.x),xy(t.z),2.6,0,Math.PI*2);g.fill();}
   const px=xy(player.pos.x),py=xy(player.pos.z);g.save();g.translate(px,py);g.rotate(-player.yaw);g.fillStyle='#8ffff0';g.beginPath();g.moveTo(0,-7);g.lineTo(5,6);g.lineTo(0,3);g.lineTo(-5,6);g.closePath();g.fill();g.restore();
 }
@@ -3433,7 +3524,7 @@ function updateGame(dt){
   updateInteractiveStructures(dt);
   if(player.vehicle)updateVehicleDriving(dt);else if(player.mountedTurret)updateMountedTurret(dt);else movePlayer(dt);
   updateVehicles(dt);updateVehicleHudAndPrompt();
-  updateEnemies(dt);updateProjectiles(dt);updateEffects(dt);updateWeapon(dt);updateEquipment(dt);updatePickups(dt);
+  updateEnemies(dt);updateOperation(dt);updateProjectiles(dt);updateEffects(dt);updateWeapon(dt);updateEquipment(dt);updatePickups(dt);
   if(mouseFireHeld&&(player.vehicle||player.mountedTurret)&&fireWait<=0)fire();
   else if(mouseFireHeld&&WEAPONS[weaponIndex].auto&&fireWait<=0)fire();
   if(player.shield<player.maxShield&&performance.now()/1000-player.lastDamage>3.2){player.shield=Math.min(player.maxShield,player.shield+25*dt);}
@@ -3453,7 +3544,7 @@ function startGame(){
   if(selectedMode!=='pve'&&lobbyView!=='overlay'){showLobbyHome('請先選擇戰役 PvE。線上 PvP 尚在開發中。');return;}
   if(loadoutMode){if(!commitLoadout()){renderLoadout();return;}loadoutMode=false;}
   initAudio();
-  if(dead){resetGame();}
+  if(dead||operationState.stage==='complete'){resetGame();}
   lobbyView='battle';$('overlay').style.display='none';running=true;paused=false;dead=false;staticFrameNeeded=true;clock.getDelta();
   if(enemies.length===0&&wave===0)spawnWave();
   canvas.requestPointerLock?.();
@@ -3465,7 +3556,7 @@ function resetGame(){
   for(const e of enemies){scene.remove(e.group);disposeDynamicObject(e.group);}enemies.length=0;enemySquads.clear();
   for(const p of [...enemyShots,...rockets])scene.remove(p.mesh);enemyShots.length=0;rockets.length=0;
   for(const e of effects){if(e.mesh){scene.remove(e.mesh);disposeDynamicObject(e.mesh);}if(e.light)scene.remove(e.light);if(e.line){scene.remove(e.line);disposeDynamicObject(e.line);}}effects.length=0;
-  player.pos.set(mapSpawn.x,mapSpawn.y,mapSpawn.z);player.lastSafePos.set(mapSpawn.x,0,mapSpawn.z);player.lastSafeGroundY=mapSpawn.y||0;player.yaw=mapSpawn.yaw||0;player.pitch=0;player.hp=100;player.vehicle=null;player.mountedTurret=null;player.shield=100;player.groundY=0;player.jumpY=0;player.vy=0;player.dashVelocity.set(0,0,0);player.grounded=true;player.lastDamage=0;player.score=0;player.slideTime=0;player.slideCooldown=0;player.slideVelocity.set(0,0,0);slideRequested=false;player.vaultTime=0;player.vaultCooldown=0;player.vaultDirection.set(0,0,0);player.fallPeakY=0;player.hitShake=0;player.eye=1.72;kills=0;wave=0;intermission=0;weaponReloadStates=WEAPONS.map(()=>null);reloadLeft=0;reloadDuration=0;reloadProgress=0;fireWait=0;meleeCooldown=0;meleeSwingLeft=0;damageDirectionLeft=0;shieldBreakLeft=0;weaponKick=0;recoilPitch=0;recoilYaw=0;weaponSwitchLeft=0;shieldFlashLeft=0;dead=false;paused=false;running=false;clearGrapple();grapple.cooldown=0;grenades.forEach(g=>{scene.remove(g.mesh);g.mesh.geometry.dispose();g.mesh.material.dispose();});grenades.length=0;bubbleShields.forEach(b=>{scene.remove(b.group);b.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});});bubbleShields.length=0;grenadeCount=3;dashCooldown=0;bubbleCharges=2;bubbleCooldown=0;jumpPads.forEach(p=>p.cooldown=0);$('reloadMsg').style.opacity='0';$('shieldFlash').style.opacity='0';$('shieldFlash').classList.remove('broken');$('shieldBreakText').classList.remove('show');$('damageDirection').style.opacity='0';$('movementState').classList.remove('show');$('damage').style.opacity='0';ammo.forEach((a,i)=>{a.clip=WEAPONS[i].mag;a.reserve=WEAPONS[i].reserve;});$('killsText').textContent='000';$('waveNumber').textContent='01';resetPickups();resetVehiclesForCombat();equip(rememberedWeaponIndex());updateEquipmentHUD();$('vehicleHud').classList.remove('show');$('interactionPrompt').classList.remove('show');camera.fov=78;camera.updateProjectionMatrix();updateHUD();
+  player.pos.set(mapSpawn.x,mapSpawn.y,mapSpawn.z);player.lastSafePos.set(mapSpawn.x,0,mapSpawn.z);player.lastSafeGroundY=mapSpawn.y||0;player.yaw=mapSpawn.yaw||0;player.pitch=0;player.hp=100;player.vehicle=null;player.mountedTurret=null;player.shield=100;player.groundY=0;player.jumpY=0;player.vy=0;player.dashVelocity.set(0,0,0);player.grounded=true;player.lastDamage=0;player.score=0;player.slideTime=0;player.slideCooldown=0;player.slideVelocity.set(0,0,0);slideRequested=false;player.vaultTime=0;player.vaultCooldown=0;player.vaultDirection.set(0,0,0);player.fallPeakY=0;player.hitShake=0;player.eye=1.72;kills=0;wave=0;intermission=0;weaponReloadStates=WEAPONS.map(()=>null);reloadLeft=0;reloadDuration=0;reloadProgress=0;fireWait=0;meleeCooldown=0;meleeSwingLeft=0;damageDirectionLeft=0;shieldBreakLeft=0;weaponKick=0;recoilPitch=0;recoilYaw=0;weaponSwitchLeft=0;shieldFlashLeft=0;dead=false;paused=false;running=false;clearGrapple();grapple.cooldown=0;grenades.forEach(g=>{scene.remove(g.mesh);g.mesh.geometry.dispose();g.mesh.material.dispose();});grenades.length=0;bubbleShields.forEach(b=>{scene.remove(b.group);b.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});});bubbleShields.length=0;grenadeCount=3;dashCooldown=0;bubbleCharges=2;bubbleCooldown=0;jumpPads.forEach(p=>p.cooldown=0);$('reloadMsg').style.opacity='0';$('shieldFlash').style.opacity='0';$('shieldFlash').classList.remove('broken');$('shieldBreakText').classList.remove('show');$('damageDirection').style.opacity='0';$('movementState').classList.remove('show');$('damage').style.opacity='0';ammo.forEach((a,i)=>{a.clip=WEAPONS[i].mag;a.reserve=WEAPONS[i].reserve;});$('killsText').textContent='000';$('waveNumber').textContent='01';resetPickups();resetVehiclesForCombat();resetOperation();equip(rememberedWeaponIndex());updateEquipmentHUD();$('vehicleHud').classList.remove('show');$('interactionPrompt').classList.remove('show');camera.fov=78;camera.updateProjectionMatrix();updateHUD();
 }
 
 // ------------------------------------------------------------

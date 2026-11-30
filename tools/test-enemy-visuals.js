@@ -16,7 +16,7 @@ for(let i=html.indexOf('{',start);i<html.length;i++){
 if(end<0)throw new Error('makeEnemy() block is incomplete');
 const source=html.slice(start,end)+'\nthis.makeEnemy=makeEnemy;';
 class Vector3{constructor(){this.x=this.y=this.z=0;}set(x,y,z){this.x=x;this.y=y;this.z=z;return this;}setScalar(v){this.x=this.y=this.z=v;return this;}}
-class Node{constructor(){this.children=[];this.userData={};this.position=new Vector3();this.scale=new Vector3().setScalar(1);this.rotation={x:0,y:0,z:0};this.name='';}add(node){this.children.push(node);node.parent=this;}traverse(fn){fn(this);for(const child of this.children)child.traverse?child.traverse(fn):fn(child);}}
+class Node{constructor(){this.children=[];this.userData={};this.position=new Vector3();this.scale=new Vector3().setScalar(1);this.rotation={x:0,y:0,z:0};this.name='';}add(node){this.children.push(node);node.parent=this;}remove(node){const i=this.children.indexOf(node);if(i>=0)this.children.splice(i,1);node.parent=null;}traverse(fn){fn(this);for(const child of this.children)child.traverse?child.traverse(fn):fn(child);}}
 class Group extends Node{}
 class Mesh extends Node{constructor(geometry,material){super();this.geometry=geometry;this.material=material;this.isMesh=true;}}
 class Geometry{constructor(){this.attributes={position:{array:[0,0,0,1,0,0,0,1,0]},normal:{array:[0,0,1,0,0,1,0,0,1]},uv:{array:[0,0,1,0,0,1]}};}toNonIndexed(){return this;}scale(){}rotateX(){}rotateY(){}rotateZ(){}translate(){}computeBoundingSphere(){}dispose(){}}
@@ -37,6 +37,8 @@ for(const kind of expected){
   if(meshes.length<8)throw new Error(`${kind}: insufficient assembled meshes (${meshes.length})`);
   if(meshes.length>26)throw new Error(`${kind}: mesh budget exceeded (${meshes.length})`);
   if(!root.userData.healthFill||!root.userData.healthBar)throw new Error(`${kind}: health bar missing`);
+  if(!root.userData.poseRoot||root.userData.poseRoot.name!=='VEYR_POSE_ROOT')throw new Error(`${kind}: independent pose pivot missing`);
+  if(root.userData.healthBar.parent!==root)throw new Error(`${kind}: health bar must remain outside the animated body pivot`);
   if(kind==='drone'){
     if(!meshes.some(m=>m.userData.hitZone==='core'))throw new Error('drone: core hit zone missing');
     if(root.userData.animationParts?.rotors?.length!==4)throw new Error('drone: four rotor/fin assemblies missing');

@@ -1,3 +1,3 @@
-ODYSSEY 2.8.0
-MECHANISED FRONTIER update.
-Adds a drivable human scout buggy, wave-three Veyrian hover skimmer, player-operated fixed heavy turret, interactive blast doors and cargo lifts. Vehicle combat, enemy projectile damage, hitscan targeting, collision footprints, map snapshot persistence and safe mount/dismount are covered by a mechanised regression suite.
+ODYSSEY 2.9.0
+BLACKOUT OPERATIONS update.
+Adds a three-stage solo operation to all five theatres: clear initial hostiles, destroy the Veyrian communications relay, hold for 35 seconds, then reach and activate extraction. Fixes enemy body/root rotation separation and smooth heading; moves the scout buggy to a first-person cockpit camera, corrects steering direction, adds oriented multi-point collision and cockpit speed instrumentation. Includes regression tests for objective transitions, vehicle controls, collision samples and enemy pose hierarchy.
