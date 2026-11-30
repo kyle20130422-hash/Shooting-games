@@ -7,7 +7,9 @@ function assert(value,message){if(!value)throw new Error(message);console.log(me
 function extract(marker){
   const start=html.indexOf(marker);if(start<0)throw new Error('Missing '+marker);
   let depth=0,end=-1,q=null,esc=false;
-  for(let i=html.indexOf('{',start);i<html.length;i++){
+  const bodyOpen=html.indexOf('){',start);
+  if(bodyOpen<0)throw new Error('Function body not found: '+marker);
+  for(let i=bodyOpen+1;i<html.length;i++){
     const c=html[i];
     if(q){if(esc)esc=false;else if(c==='\\')esc=true;else if(c===q)q=null;continue;}
     if(c==='"'||c==="'"||c==='\x60'){q=c;continue;}
