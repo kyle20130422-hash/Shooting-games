@@ -10,7 +10,7 @@
     "test:weapon-factory": "node tools/test-weapon-factory.js",
     "test:performance": "node tools/test-performance.js",
     "test:lobby-melee": "node tools/test-lobby-melee.js",
-    "test": "npm run validate && npm run test:weapon-factory && npm run test:performance && npm run test:lobby-melee && npm run test:weapon-memory && npm run test:combat-upgrade && npm run test:optics-direction && node tools/test-scope-weapon-occlusion.js && npm run test:enemy-tactics && npm run test:enemy-movement && npm run test:enemy-visuals && npm run test:player-collision && npm run test:slide-movement",
+    "test": "npm run validate && npm run test:weapon-factory && npm run test:performance && npm run test:lobby-melee && npm run test:weapon-memory && npm run test:combat-upgrade && npm run test:optics-direction && node tools/test-scope-weapon-occlusion.js && npm run test:enemy-tactics && npm run test:enemy-movement && npm run test:enemy-visuals && npm run test:player-collision && npm run test:slide-movement && npm run test:enemy-animations",
     "test:weapon-memory": "node tools/test-weapon-memory.js",
     "test:combat-upgrade": "node tools/test-combat-upgrade.js",
     "test:optics-direction": "node tools/test-optics-direction.js",
@@ -18,6 +18,7 @@
     "test:enemy-movement": "node tools/test-enemy-movement.js",
     "test:player-collision": "node tools/test-player-collision.js",
     "test:slide-movement": "node tools/test-slide-movement.js",
-    "test:enemy-visuals": "node tools/test-enemy-visuals.js"
+    "test:enemy-visuals": "node tools/test-enemy-visuals.js",
+    "test:enemy-animations": "node tools/test-enemy-animations.js"
   }
 }
