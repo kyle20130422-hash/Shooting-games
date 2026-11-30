@@ -1462,7 +1462,7 @@ function buildInteractiveFacilitiesForMap(mapId){
     {minX:doorSite.x+.0,maxX:doorSite.x+2.04,minZ:doorSite.z-.22,maxZ:doorSite.z+.22,minY:0,maxY:4.15,active:true,facilityDoor:true}
   ];
   colliders.push(...doorColliders);
-  interactiveStructures.push({kind:'door',x:doorSite.x,z:doorSite.z,root,left,right,colliders:doorColliders,open:false,openOffset:2.1,mapId});
+  interactiveStructures.push({kind:'door',x:doorSite.x,z:doorSite.z,root:doorRoot,left,right,colliders:doorColliders,open:false,openOffset:2.1,mapId});
 
   const liftSite=findFacilitySite([[12,-10],[-12,-10],[13,7],[-13,7],[0,-20],[18,-2],[-18,-2]],2.8,2.8);
   const liftRoot=new THREE.Group();liftRoot.name='ODYSSEY_CARGO_LIFT';liftRoot.position.set(liftSite.x,0,liftSite.z);worldRoot.add(liftRoot);
