@@ -38,7 +38,7 @@ assert(api.getVehicleSteeringYaw(.4,1,.2,.1)===.4,'Low-speed steering avoids twi
 const forward=api.getVehicleFootprintSamples(0,0,0),turned=api.getVehicleFootprintSamples(0,0,Math.PI/2);
 assert(forward.length===5&&turned.length===5,'Chassis collision checks centre and four corners');
 assert(forward[1].z<0&&forward[2].z<0,'Front corners align with local -Z');
-assert(turned[1].x<0&&Math.abs(turned[1].z)<1e-8,'Footprint rotates with vehicle yaw');
+assert(turned[1].x<0&&turned[2].x<0&&turned[1].z>0&&turned[2].z<0,'Front corners rotate with the vehicle yaw');
 for(const marker of ['ODYSSEY_VEYR_COMMS_RELAY','ODYSSEY_EXTRACTION_BEACON','function damageMissionRelay(amount)','function completeOperation()','if(operationState.stage===\'extract\'&&missionExtraction)']){
   assert(html.includes(marker),'Operation runtime integration: '+marker);
 }

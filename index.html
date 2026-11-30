@@ -1414,7 +1414,7 @@ function setVehicleCockpit(enabled){
 }
 function resetOperation(){
   operationState={stage:"secure",holdRemaining:35,completed:false};
-  if(missionRelay){missionRelay.health=missionRelay.maxHealth;missionRelay.group.visible=true;missionRelay.collider.active=true;missionRelay.core.material=facilityShared.glow;missionRelay.core.scale.setScalar(1);}
+  if(missionRelay){missionRelay.health=missionRelay.maxHealth;missionRelay.group.visible=false;missionRelay.collider.active=false;missionRelay.core.material=facilityShared.glow;missionRelay.core.scale.setScalar(1);buildColliderGrid();rebuildTacticalNodes();}
   if(missionExtraction)missionExtraction.group.visible=false;
   updateOperationHUD();
 }
@@ -1543,7 +1543,7 @@ function buildInteractiveFacilitiesForMap(mapId){
   const relayCore=new THREE.Mesh(new THREE.OctahedronGeometry(.62,1),facilityShared.glow);relayCore.position.set(0,1.55,-.78);relayRoot.add(relayCore);
   const relayRing=new THREE.Mesh(new THREE.TorusGeometry(.82,.055,7,20),facilityShared.glow);relayRing.position.set(0,1.55,0);relayRing.rotation.x=Math.PI/2;relayRoot.add(relayRing);
   const relayCollider={minX:relaySite.x-1.08,maxX:relaySite.x+1.08,minZ:relaySite.z-1.08,maxZ:relaySite.z+1.08,minY:0,maxY:2.85,active:true,missionRelay:true};colliders.push(relayCollider);
-  missionRelay={group:relayRoot,core:relayCore,x:relaySite.x,z:relaySite.z,health:320,maxHealth:320,collider:relayCollider,mapId};
+  missionRelay={group:relayRoot,core:relayCore,x:relaySite.x,z:relaySite.z,health:320,maxHealth:320,collider:relayCollider,mapId};relayRoot.visible=false;relayCollider.active=false;
   const extractionSite=findFacilitySite([[26,-16],[-26,-16],[26,18],[-26,18],[0,34],[34,0],[-34,0]],1.1,1.1);
   const extractionRoot=new THREE.Group();extractionRoot.name="ODYSSEY_EXTRACTION_BEACON";extractionRoot.position.set(extractionSite.x,0,extractionSite.z);worldRoot.add(extractionRoot);
   facilityMesh(extractionRoot,0,.22,0,1.55,.44,1.55,facilityShared.dark);

@@ -16,10 +16,12 @@ jobs:
           node-version: 20
       - name: Run regression suite
         run: npm test
-      - name: Package complete PC project
+      - name: Package complete PC project with one top-level folder
         run: |
-          mkdir -p dist
-          zip -r dist/ODYSSEY_PC_2.9.0_BLACKOUT_OPERATIONS.zip . -x ".git/*" "dist/*"
+          mkdir -p dist/ODYSSEY_PC_2.9.0_BLACKOUT_OPERATIONS
+          git archive HEAD | tar -x -C dist/ODYSSEY_PC_2.9.0_BLACKOUT_OPERATIONS
+          cd dist
+          zip -qr ODYSSEY_PC_2.9.0_BLACKOUT_OPERATIONS.zip ODYSSEY_PC_2.9.0_BLACKOUT_OPERATIONS
       - name: Upload full project archive
         uses: actions/upload-artifact@v4
         with:

@@ -64,7 +64,6 @@ class StubGroup{
   add(...items){this.children.push(...items);}
 }
 class StubMesh{constructor(geometry,material){this.geometry=geometry;this.material=material;this.position={set(){}};this.rotation={x:0,y:0,z:0};this.scale={setScalar(){}};}}
-let facilitySiteCount=0;
 const runtime={
   THREE:{Group:StubGroup,Mesh:StubMesh,OctahedronGeometry:class{},TorusGeometry:class{}},
   interactiveStructures:[],
@@ -72,14 +71,14 @@ const runtime={
   worldRoot:new StubGroup(),
   mapSpawn:{x:0,z:0},
   facilityShared:{box:{},dark:{},armor:{},trim:{},glow:{},glass:{}},
-  findFacilitySite(){const n=facilitySiteCount++;return {x:4+n*7,z:-8+n*5};},
+  facilitySiteCount:0,findFacilitySite(){const n=this.facilitySiteCount++;return {x:4+n*7,z:-8+n*5};},
   facilityMesh(parent){const mesh={parent};parent.add(mesh);return mesh;}
 };
 vm.runInNewContext(`${builderSource}\nbuildInteractiveFacilitiesForMap('frontier');`,runtime);
 assert(runtime.interactiveStructures.length===2,'Facility builder executes and creates door + lift without ReferenceError');
 assert(runtime.interactiveStructures[0].root.name==='ODYSSEY_INTERACTIVE_BLAST_DOOR','Built blast door holds the actual doorRoot object');
 assert(runtime.interactiveStructures[1].root.name==='ODYSSEY_CARGO_LIFT','Built cargo lift holds the actual liftRoot object');
-assert(runtime.missionRelay.group.name==='ODYSSEY_VEYR_COMMS_RELAY'&&runtime.missionRelay.collider.missionRelay,'Builder creates shootable relay and its collision footprint');
+assert(runtime.missionRelay.group.name==='ODYSSEY_VEYR_COMMS_RELAY'&&runtime.missionRelay.collider.missionRelay&&!runtime.missionRelay.collider.active&&!runtime.missionRelay.group.visible,'Builder creates a hidden, non-blocking relay until the objective starts');
 assert(runtime.missionExtraction.group.name==='ODYSSEY_EXTRACTION_BEACON'&&!runtime.missionExtraction.group.visible,'Builder creates hidden extraction beacon for the final stage');
 assert(!html.includes('id="vehicleHealth"'),'Vehicle HUD has no duplicate health-bar ID');
 assert(html.includes('raycaster.intersectObjects([missionRelay.group],true)'),'Relay collision meshes are tested as hitscan targets');
