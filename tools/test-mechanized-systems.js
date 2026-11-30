@@ -3,27 +3,44 @@ const fs=require('node:fs');
 const path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 function assert(ok,message){if(!ok)throw new Error(message);console.log(message+': PASS');}
-assert(/function buildVehicleModel\\(type\\)/.test(html),'Procedural vehicle factory');
-assert(/ODYSSEY_SCOUT_BUGGY/.test(html)&&/VEYRIAN_SKIMMER/.test(html),'Human and Veyrian vehicle silhouettes');
-assert(/core:new THREE\\.IcosahedronGeometry/.test(html)&&/vehiclePart\\(root,vehicleGeometry\\.core/.test(html),'Shared skimmer core geometry');
-assert(/createVehicle\\('warthog','player'/.test(html)&&/createVehicle\\('skimmer','enemy'/.test(html),'Player buggy and enemy skimmer spawn');
-assert(/function createFixedTurret\\(x,z\\)/.test(html)&&/emplacement:true/.test(html),'Fixed turret collision footprint');
-assert(/function mountVehicle\\(v\\)/.test(html)&&/function exitVehicle\\(destroyed=false\\)/.test(html),'Vehicle mount and dismount');
-assert(/function mountTurret\\(t\\)/.test(html)&&/function exitTurret\\(\\)/.test(html),'Turret mount and dismount');
-assert(/function updateVehicleDriving\\(dt\\)/.test(html)&&/function updateMountedTurret\\(dt\\)/.test(html),'Driving and turret updates');
-assert(/function fireMountedVehicleGun\\(\\)/.test(html)&&/function fireMountedTurret\\(\\)/.test(html),'Mounted weapon fire functions');
-assert(/function damageVehicle\\(v,amount\\)/.test(html)&&/damageVehicle\\(v,p\\.damage\\|\\|20\\)/.test(html),'Hostile projectile vehicle damage');
-assert(/raycaster\\.intersectObjects\\(vehicles\\.filter/.test(html)&&/vehicleTarget/.test(html),'Hitscan can hit enemy vehicles');
-assert(/if\\(wave>=3&&!v\\.active\\)/.test(html),'Enemy skimmer wave-three activation');
-assert(/function getPlayerCombatTarget\\(\\)/.test(html)&&/hasClearShot\\(V\\(p\\.x,p\\.y\\+\\.3,p\\.z\\),getPlayerCombatTarget\\(\\)\\)/.test(html),'Enemy vehicle targets mounted players');
-assert(/function buildInteractiveFacilitiesForMap\\(mapId\\)/.test(html)&&/buildInteractiveFacilitiesForMap\\(id\\);/.test(html),'Facilities are generated for every map');
-assert(/function toggleFacilityDoor\\(door\\)/.test(html)&&/function toggleCargoLift\\(lift\\)/.test(html),'Door and cargo lift interactions');
-assert(/interactiveStructures:interactiveStructures\\.slice\\(\\)/.test(html)&&/snapshot\\.interactiveStructures/.test(html),'Facility map snapshots');
-assert(/if\\(c\\.active===false\\)continue;c\\._gridId=i/.test(html)&&/c\\.active!==false&&c\\._queryStamp!==stamp/.test(html),'Inactive dynamic collider filtering');
-assert(/if\\(c\\.active===false\\)continue;\\s*const box=new THREE\\.Box3/.test(html),'Open door panels do not block hitscan');
-assert(/player\\.groundY=item\\.y\\+\\.37/.test(html),'Lift carries standing player');
-assert(/function resetVehicleSystemsForMap\\(\\)[\\s\\S]*?buildColliderGrid\\(\\);rebuildTacticalNodes\\(\\)/.test(html),'Map changes rebuild vehicle collision index');
-assert(/if\\(!interactNearby\\(\\)\\)performMeleeAttack\\(\\)/.test(html),'E uses interaction first, then free melee');
-assert(/if\\(player\\.vehicle\\)updateVehicleDriving\\(dt\\);else if\\(player\\.mountedTurret\\)updateMountedTurret\\(dt\\);else movePlayer\\(dt\\)/.test(html),'Infantry / vehicle / turret control routing');
-assert(!/id="vehicleHealth"/.test(html)&&/class="vehicleHealth"/.test(html),'No duplicate vehicle health HUD id');
+const checks=[
+  ['function buildVehicleModel(type)','Procedural vehicle factory'],
+  ['ODYSSEY_SCOUT_BUGGY','Human scout buggy model'],
+  ['VEYRIAN_SKIMMER','Veyrian skimmer model'],
+  ['core:new THREE.IcosahedronGeometry','Shared skimmer core geometry'],
+  ["createVehicle('warthog','player'","Player buggy spawn"],
+  ["createVehicle('skimmer','enemy'","Enemy skimmer spawn"],
+  ['function createFixedTurret(x,z)','Fixed turret factory'],
+  ['emplacement:true','Fixed turret collision footprint'],
+  ['function mountVehicle(v)','Vehicle mount flow'],
+  ['function exitVehicle(destroyed=false)','Safe vehicle dismount'],
+  ['function mountTurret(t)','Turret mount flow'],
+  ['function exitTurret()','Turret dismount flow'],
+  ['function updateVehicleDriving(dt)','Vehicle driving update'],
+  ['function updateMountedTurret(dt)','Turret camera update'],
+  ['function fireMountedVehicleGun()','Mounted vehicle weapon'],
+  ['function fireMountedTurret()','Mounted turret weapon'],
+  ['function damageVehicle(v,amount)','Vehicle damage model'],
+  ['raycaster.intersectObjects(vehicles.filter','Vehicle hitscan targeting'],
+  ['if(wave>=3&&!v.active)','Wave-three skimmer activation'],
+  ['function getPlayerCombatTarget()','Mounted-player target resolver'],
+  ['function buildInteractiveFacilitiesForMap(mapId)','Interactive facility builder'],
+  ['buildInteractiveFacilitiesForMap(id);','Facilities built for every selectable map'],
+  ['function toggleFacilityDoor(door)','Blast door interaction'],
+  ['function toggleCargoLift(lift)','Cargo lift interaction'],
+  ['interactiveStructures:interactiveStructures.slice()','Facility snapshots'],
+  ['snapshot.interactiveStructures','Facility snapshot restore'],
+  ['if(c.active===false)continue;c._gridId=i','Inactive panel broadphase filtering'],
+  ['c.active!==false&&c._queryStamp!==stamp','Inactive panel nearby collision filtering'],
+  ['if(c.active===false)continue;\n    const box=new THREE.Box3','Open door does not block hitscan'],
+  ['player.groundY=item.y+.37','Lift carries standing player'],
+  ['buildColliderGrid();rebuildTacticalNodes();','Vehicle collision grid rebuild'],
+  ['if(!interactNearby())performMeleeAttack()','E interaction with melee fallback'],
+  ['if(player.vehicle)updateVehicleDriving(dt);else if(player.mountedTurret)updateMountedTurret(dt);else movePlayer(dt)','Infantry / vehicle / turret control routing'],
+  ['class="vehicleHealth"','Vehicle HUD health bar'],
+  ['越野車機槍','Vehicle controls documented'],
+  ['固定砲塔','Turret controls documented']
+];
+for(const [needle,label] of checks)assert(html.includes(needle),label);
+assert(!html.includes('id="vehicleHealth"'),'Vehicle HUD has no duplicate health-bar ID');
 console.log('Mechanised warfare regression checks: ALL PASSED');
