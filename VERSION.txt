@@ -1,3 +1,3 @@
-ODYSSEY 2.7.0
-VEYRIAN DOMINION enemy visual overhaul.
-Replaces generic cylinder-and-sphere enemy silhouettes with original armoured military alien units: compact scout infantry, crested Lancer, Bastion heavy, Wraith marksman, four-fin Sentinel drone and Dominion Overseer boss. Static armour parts are material-batched into merged geometries; animation pivots, head/core hit zones, health bars, boss phases and all prior 2.6.4 gameplay systems are preserved.
+ODYSSEY 2.7.1
+VEYRIAN DOMINION combat animation update.
+Adds role-specific gait, idle breathing, head tracking, weapon aiming/recoil, sniper cycling, heavy power-pack pulse, drone banking, stagger reactions and Overseer charge telegraphs. Existing 2.6.4 gameplay baseline, enemy silhouettes, hit zones, squad tactics and performance budgets are retained.

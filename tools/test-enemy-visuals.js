@@ -44,6 +44,9 @@ for(const kind of expected){
     if(!meshes.some(m=>m.userData.hitZone==='head'))throw new Error(`${kind}: headshot zone missing`);
     if(root.userData.limbs?.length!==2)throw new Error(`${kind}: animated limb pivots missing`);
   }
+  if(kind!=='drone'&&(!root.userData.animationParts?.head||root.userData.animationParts.head.name!=='VEYR_HEAD_PIVOT'))throw new Error('animated head pivot missing: '+kind);
+  if(kind!=='drone'&&!root.userData.animationParts?.weapon)throw new Error('weapon animation pivot missing: '+kind);
+  if((kind==='heavy'||kind==='boss')&&!root.userData.animationParts?.powerPack)throw new Error('animated power pack missing: '+kind);
   if(kind==='boss'&&!root.userData.bossAura)throw new Error('boss: aura missing');
   console.log(`PASS ${kind}: ${meshes.length} merged/animated meshes, hit zones and role data`);
 }
@@ -53,4 +56,6 @@ for(const marker of ['VEYRIAN DOMINION','SCOUT INFANTRY','LANCER','BASTION','WRA
 }
 if(!html.includes('rotors[i].rotation.z'))throw new Error('Drone rotor animation missing');
 if(!html.includes('bossAura.rotation.z'))throw new Error('Boss aura animation missing');
+if(!html.includes('function updateEnemyAnimation(e,dt,actualMoveDistance)'))throw new Error('role animation update missing');
+if(!html.includes('function getEnemyAnimationPose(kind,phase,moveBlend=0'))throw new Error('role-specific animation helper missing');
 console.log('Enemy visual identity regression checks: ALL PASSED');

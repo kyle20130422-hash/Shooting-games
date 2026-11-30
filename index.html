@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ODYSSEY｜VEYRIAN DOMINION 2.7.0</title>
+<title>ODYSSEY｜VEYRIAN DOMINION 2.7.1</title>
 <style>
 :root{--cyan:#73f5e8;--blue:#55bce9;--red:#ff6674;--gold:#f3d88b;--panel:rgba(5,14,21,.88)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061019;color:#ecf8f8;font-family:Consolas,"Microsoft JhengHei",monospace}
@@ -1900,6 +1900,7 @@ function makeEnemy(kind='grunt'){
   const healthFillMat=new THREE.MeshBasicMaterial({color:c.glow,depthWrite:false});
   const materials={armor:armorMat,plate:plateMat,dark:darkMat,trim:trimMat,glow};
   const limbs=[];
+  let powerPack=null;
 
   function makeBucket(){return {armor:[],plate:[],dark:[],trim:[],glow:[]};}
   function def(bucket,key,geo,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){bucket[key].push({geo,x,y,z,sx,sy,sz,rx,ry,rz});}
@@ -1979,24 +1980,25 @@ function makeEnemy(kind='grunt'){
     // Rank and helmet silhouette differ for every humanoid class.
     const headY=compact?1.83:heavy?2.13:sniper?2.12:boss?2.22:2.04;
     const head=makeBucket();
-    def(head,'armor',new THREE.DodecahedronGeometry(.34,0),0,headY,.0,compact?.84:heavy?1.18:sniper?.9:1.05,heavy?.94:.96,compact?.9:1.02,0,0,0);
-    def(head,'plate',new THREE.BoxGeometry(.32,.12,.17),0,headY-.18,-.17,1,1,1,0,0,0);
-    def(head,'glow',new THREE.BoxGeometry(heavy?.48:.43,.095,.065),0,headY-.015,-.296,1,1,1,0,0,0);
+    const headPivot=new THREE.Group();headPivot.name='VEYR_HEAD_PIVOT';headPivot.position.y=headY;root.add(headPivot);
+    def(head,'armor',new THREE.DodecahedronGeometry(.34,0),0,0,.0,compact?.84:heavy?1.18:sniper?.9:1.05,heavy?.94:.96,compact?.9:1.02,0,0,0);
+    def(head,'plate',new THREE.BoxGeometry(.32,.12,.17),0,-.18,-.17,1,1,1,0,0,0);
+    def(head,'glow',new THREE.BoxGeometry(heavy?.48:.43,.095,.065),0,-.015,-.296,1,1,1,0,0,0);
     // Split cheek/jaw armour and a brow visor replace the old bare sphere head.
     for(const side of [-1,1]){
-      def(head,'armor',new THREE.DodecahedronGeometry(.16,0),side*(compact?.19:.235),headY-.16,-.12,.8,1.18,.66,0,0,side*.18);
-      def(head,'trim',new THREE.BoxGeometry(.055,.2,.08),side*.285,headY+.01,-.03,1,1,1,0,0,side*.12);
+      def(head,'armor',new THREE.DodecahedronGeometry(.16,0),side*(compact?.19:.235),-.16,-.12,.8,1.18,.66,0,0,side*.18);
+      def(head,'trim',new THREE.BoxGeometry(.055,.2,.08),side*.285,.01,-.03,1,1,1,0,0,side*.12);
     }
     if(elite||boss){
-      def(head,'plate',new THREE.ConeGeometry(boss?.16:.115,boss?.72:.48,5),0,headY+.42,.1,1,1,1,0,0,Math.PI);
-      if(boss){for(const side of [-1,1])def(head,'trim',new THREE.ConeGeometry(.095,.42,5),side*.29,headY+.25,.16,1,1,1,0,0,side*.52);}
+      def(head,'plate',new THREE.ConeGeometry(boss?.16:.115,boss?.72:.48,5),0,.42,.1,1,1,1,0,0,Math.PI);
+      if(boss){for(const side of [-1,1])def(head,'trim',new THREE.ConeGeometry(.095,.42,5),side*.29,.25,.16,1,1,1,0,0,side*.52);}
     }else if(sniper){
-      def(head,'trim',new THREE.BoxGeometry(.12,.28,.12),.28,headY+.16,.06,1,1,1,0,0,-.16);
-      def(head,'glow',new THREE.CylinderGeometry(.065,.065,.16,8),.28,headY+.27,-.02,1,1,1,Math.PI/2);
+      def(head,'trim',new THREE.BoxGeometry(.12,.28,.12),.28,.16,.06,1,1,1,0,0,-.16);
+      def(head,'glow',new THREE.CylinderGeometry(.065,.065,.16,8),.28,.27,-.02,1,1,1,Math.PI/2);
     }else if(compact){
-      // Compact scout respirator and twin filter housings.
-      for(const side of [-1,1])def(head,'dark',new THREE.CylinderGeometry(.055,.07,.18,7),side*.22,headY-.26,-.17,1,1,1,Math.PI/2,0,0);
-    }    flushBucket(head,root,'head');
+      // Compact scout respirator and twin filter housings.      for(const side of [-1,1])def(head,'dark',new THREE.CylinderGeometry(.055,.07,.18,7),side*.22,-.26,-.17,1,1,1,Math.PI/2,0,0);
+    }
+    flushBucket(head,headPivot,'head');
     def(body,'dark',new THREE.CylinderGeometry(.16,.21,.18,7),0,headY-.23,.015,1,1,1);
 
     // Shoulders are broad, sloped and asymmetrical by role, not round floating balls.
@@ -2027,7 +2029,7 @@ function makeEnemy(kind='grunt'){
     }
 
     // Weapon silhouette is a separate low-poly assembly, visible from all combat angles.
-    const weapon=new THREE.Group();weapon.position.set(heavy?.58:.48,torsoY-.24,-.36);weapon.rotation.x=-.04;root.add(weapon);
+    const weapon=new THREE.Group();weapon.position.set(heavy?.58:.48,torsoY-.24,-.36);weapon.rotation.x=-.04;weapon.userData.basePosition={x:weapon.position.x,y:weapon.position.y,z:weapon.position.z};root.add(weapon);
     const gun=makeBucket();
     def(gun,'dark',new THREE.BoxGeometry(heavy?.24:.16,.17,heavy?1.05:.76),0,0,-.08,1,1,1);
     def(gun,'armor',new THREE.DodecahedronGeometry(.16,0),0,.08,-.24,1.22,.7,1.7,0,0,0);
@@ -2040,12 +2042,12 @@ function makeEnemy(kind='grunt'){
     }
     flushBucket(gun,weapon);
     if(heavy||boss){
-      const pack=addSingle(root,new THREE.DodecahedronGeometry(.32,0),armorMat,-.12,torsoY+.45,.46,1.25,1.25,.9);pack.rotation.z=.12;
+      powerPack=addSingle(root,new THREE.DodecahedronGeometry(.32,0),armorMat,-.12,torsoY+.45,.46,1.25,1.25,.9);powerPack.rotation.z=.12;
       addSingle(root,new THREE.CylinderGeometry(.11,.11,.42,7),glow,-.12,torsoY+.46,.56,1,1,1);
     }
     root.userData.glowMaterial=glow;
     root.userData.limbs=limbs;
-    root.userData.animationParts={weapon,reactor:null};
+    root.userData.animationParts={weapon,head:headPivot,reactor:null,powerPack};
     if(boss){
       const auraMat=new THREE.MeshBasicMaterial({color:0xff795e,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false});
       const aura=new THREE.Mesh(new THREE.TorusGeometry(1.25,.055,6,28),auraMat);aura.rotation.x=Math.PI/2;aura.position.y=.08;root.add(aura);root.userData.bossAura=aura;
@@ -2084,7 +2086,7 @@ function spawnWave(){
     while(attempts++<10&&isBlocked(p[0],p[1],1.15,0))p=spawnPoints[Math.floor(Math.random()*spawnPoints.length)];
     model.position.set(p[0]+(Math.random()-.5)*2,kind==='drone'?3.5:0,p[1]+(Math.random()-.5)*2);
     const hp=c.hp+Math.max(0,wave-1)*(kind==='heavy'?22:kind==='grunt'?7:12);
-    enemies.push({group:model,kind,hp,maxHp:hp,speed:c.speed,elite:kind==='elite',range:c.range,attackRate:c.rate,attackDamage:c.damage,attackTimer:.8+Math.random()*1.5,walk:Math.random()*6,hitFlash:0,strafe:Math.random()<.5?-1:1,charge:0,knockback:V(0,0,0),stagger:0,groundY:0,verticalVelocity:0,tacticalTimer:.1+Math.random()*.25,losTimer:0,canSeePlayer:false,suppressedUntil:0,coverThink:0,coverPosition:null,flankSide:Math.random()<.5?-1:1,squadId:0,squadRole:'assault',sniperRoute:null,sniperRouteIndex:0,sniperRouteTimer:0,bossPhase:1,bossWindup:0,bossChargeTime:0,bossChargeDir:V(0,0,0)});
+    enemies.push({group:model,kind,hp,maxHp:hp,speed:c.speed,elite:kind==='elite',range:c.range,attackRate:c.rate,attackDamage:c.damage,attackTimer:.8+Math.random()*1.5,walk:Math.random()*6,moveBlend:0,aimBlend:0,attackPose:0,hitPose:0,cyclePose:0,hitFlash:0,strafe:Math.random()<.5?-1:1,charge:0,knockback:V(0,0,0),stagger:0,groundY:0,verticalVelocity:0,tacticalTimer:.1+Math.random()*.25,losTimer:0,canSeePlayer:false,suppressedUntil:0,coverThink:0,coverPosition:null,flankSide:Math.random()<.5?-1:1,squadId:0,squadRole:'assault',sniperRoute:null,sniperRouteIndex:0,sniperRouteTimer:0,bossPhase:1,bossWindup:0,bossChargeTime:0,bossChargeDir:V(0,0,0)});
     scene.add(model);
   }
   registerEnemySquads(enemies.slice(waveEnemyStart));
@@ -2188,10 +2190,13 @@ function chooseSniperRoute(e){
   if(e.sniperRoute)e.sniperNest=e.sniperRoute[e.sniperRoute.length-1];else e.sniperNest=null;
 }
 function fireEnemyProjectile(e,dir,options={}){
+  e.attackPose=Math.max(e.attackPose||0,e.kind==='heavy'?.82:e.kind==='boss'?.9:e.kind==='sniper'?.68:.52);
+  if(e.kind==='sniper')e.cyclePose=.55;
   const p=e.group.position,start=p.clone().add(V(0,options.originY??(e.kind==='boss'?2.15:e.kind==='heavy'?1.6:1.55),0));
   makeProjectile(start,dir.clone().normalize(),false,{hostile:true,sourcePosition:start.clone(),speed:options.speed||17,damage:options.damage||e.attackDamage,size:options.size||.14,color:options.color||0xd18cff});
 }
 function fireBossPhaseAttack(e,dist,dirX,dirZ){
+  e.attackPose=.98;
   const p=e.group.position;
   if(e.bossPhase===1){
     const start=p.clone().add(V(0,2.1,0)),target=V(player.pos.x,camera.position.y-.25,player.pos.z).sub(start).normalize();
@@ -2231,7 +2236,7 @@ function addExplosion(pos,radius=4,damage=80){
   const dist=player.pos.distanceTo(V(pos.x,0,pos.z));if(dist<radius+2&&pos.y<3)damagePlayer(9*(1-dist/(radius+2)),pos);
 }
 function damageEnemy(e,amount){
-  e.hp-=amount;e.hitFlash=.1;e.suppressedUntil=clock.elapsedTime+2.8;e.coverThink=0;
+  e.hp-=amount;e.hitFlash=.1;e.hitPose=Math.max(e.hitPose||0,1);e.suppressedUntil=clock.elapsedTime+2.8;e.coverThink=0;
   const fill=e.group.userData.healthFill;if(fill){fill.scale.x=Math.max(.001,e.hp/e.maxHp);fill.position.x=-(.82*(1-e.hp/e.maxHp))/2;}
   if(e.kind==='boss'&&e.hp>0){
     const nextPhase=getBossPhase(e.hp,e.maxHp);
@@ -2712,16 +2717,83 @@ function movePlayer(dt){
   camera.rotation.set(player.pitch+recoilPitch,player.yaw+recoilYaw,0,'YXZ');
   if(grapple.active&&grapple.line){grapple.line.geometry.setFromPoints([camera.position.clone(),grapple.anchor.position.clone()]);}
 }
+function getEnemyAnimationPose(kind,phase,moveBlend=0,aimBlend=0,attackBlend=0,staggerBlend=0,chargeBlend=0,bossPhase=1){
+  const profile={
+    grunt:{leg:.62,arm:.48,lean:.19,head:.09,recoil:.5,brace:.18},
+    elite:{leg:.46,arm:.34,lean:.105,head:.055,recoil:.38,brace:.42},
+    heavy:{leg:.29,arm:.2,lean:.055,head:.035,recoil:.72,brace:.82},
+    sniper:{leg:.22,arm:.13,lean:.025,head:.025,recoil:.58,brace:.7},
+    boss:{leg:.25,arm:.17,lean:.11,head:.045,recoil:.88,brace:.9},
+    drone:{leg:0,arm:0,lean:0,head:0,recoil:.35,brace:.3}
+  }[kind]||{leg:.4,arm:.3,lean:.08,head:.04,recoil:.4,brace:.35};
+  const gait=Math.sin(phase),counter=-gait;
+  const move=Math.max(0,Math.min(1,moveBlend)),aim=Math.max(0,Math.min(1,aimBlend));
+  const attack=Math.max(0,Math.min(1,attackBlend)),stagger=Math.max(0,Math.min(1,staggerBlend)),charge=Math.max(0,Math.min(1,chargeBlend));
+  const lowProfile=kind==='grunt'?.1:kind==='boss'?.04:0;
+  return {
+    leftLeg:gait*profile.leg*move*(1-stagger*.72),rightLeg:counter*profile.leg*move*(1-stagger*.72),
+    leftArm:counter*profile.arm*move*(1-aim*.82)+aim*.34+attack*.24,
+    rightArm:gait*profile.arm*move*(1-aim*.86)+aim*.42+attack*.18,
+    weaponPitch:-aim*.075+attack*(kind==='sniper'?.16:.22)*profile.recoil+stagger*.11,
+    weaponYaw:attack*(kind==='heavy'?.055:kind==='boss'?.075:.025),
+    bodyPitch:-profile.lean*move-lowProfile+charge*(kind==='boss'?.34:.12)+stagger*.16-attack*.055,
+    bodyRoll:gait*profile.lean*.18*move+stagger*(kind==='heavy'?.16:.24),
+    headPitch:aim*-.065+Math.sin(phase*.5)*profile.head*move+attack*.045+stagger*.12,
+    headYaw:Math.sin(phase*.35)*.025+(kind==='sniper'?aim*.035:0),
+    recoil:attack*profile.recoil,
+    powerPulse:Math.sin(phase*2.4)*.035+attack*profile.brace*.14+charge*.12,
+    droneBank:kind==='drone'?gait*.13*move+attack*.09+stagger*.18:0,
+    dronePitch:kind==='drone'?-.08+Math.sin(phase*.7)*.055+attack*.12:0,
+    auraRate:kind==='boss'?(bossPhase===3?2.7:bossPhase===2?1.7:1.05):0,
+    crownTilt:kind==='boss'?Math.sin(phase*.45)*.035+charge*.14:0
+  };
+}
+function updateEnemyAnimation(e,dt,actualMoveDistance){
+  const baseSpeed=Math.max(.55,e.speed||1),moveTarget=Math.max(0,Math.min(1,actualMoveDistance/(baseSpeed*Math.max(dt,.001))));
+  e.moveBlend+=(moveTarget-e.moveBlend)*(1-Math.exp(-dt*(moveTarget>.08?10:6)));
+  e.aimBlend+=((e.canSeePlayer&&e.kind!=='grunt'?1:0)-e.aimBlend)*(1-Math.exp(-dt*5.5));
+  e.attackPose=Math.max(0,(e.attackPose||0)-dt*3.5);
+  e.hitPose=Math.max(0,(e.hitPose||0)-dt*4.8);
+  e.cyclePose=Math.max(0,(e.cyclePose||0)-dt*1.8);
+  const gaitRate=e.kind==='grunt'?10.5:e.kind==='elite'?8.1:e.kind==='heavy'?5.1:e.kind==='sniper'?4.2:e.kind==='boss'?3.6:4.4;
+  e.walk+=(dt*gaitRate)*(0.035+e.moveBlend*.965);
+  const charge=e.kind==='boss'?Math.max(e.bossWindup>0?.72:0,e.bossChargeTime>0?1:0):0;
+  const stagger=Math.max(e.stagger>0?.78:0,e.hitPose*.62);
+  const pose=getEnemyAnimationPose(e.kind,e.walk,e.moveBlend,e.aimBlend,Math.max(e.attackPose,e.cyclePose*.28),stagger,charge,e.bossPhase||1);
+  const limbs=e.group.userData.limbs;
+  if(limbs){
+    for(const limb of limbs){
+      const left=limb.side<0;
+      limb.leg.rotation.x=left?pose.leftLeg:pose.rightLeg;
+      limb.arm.rotation.x=left?pose.leftArm:pose.rightArm;
+      limb.arm.rotation.z=limb.side*(e.kind==='heavy'?.075:.035)+pose.bodyRoll*.16;
+    }
+  }
+  const anim=e.group.userData.animationParts;
+  if(anim?.weapon){
+    anim.weapon.rotation.x=-.04+pose.weaponPitch;
+    anim.weapon.rotation.y=pose.weaponYaw;
+    const base=anim.weapon.userData.basePosition||{x:anim.weapon.position.x,y:anim.weapon.position.y,z:-.36};
+    anim.weapon.position.x=base.x;anim.weapon.position.y=base.y+pose.recoil*.018;
+    anim.weapon.position.z=base.z-pose.recoil*.105+(e.kind==='sniper'?e.cyclePose*.055:0);
+  }
+  if(anim?.head){anim.head.rotation.x=pose.headPitch;anim.head.rotation.y=pose.headYaw;}
+  if(anim?.powerPack){const pulse=1+pose.powerPulse;anim.powerPack.scale.set(1.25*pulse,1.25*pulse, .9*pulse);}
+  if(anim?.rotors){for(let i=0;i<anim.rotors.length;i++){anim.rotors[i].rotation.z+=dt*(i%2?8.6:-8.6);anim.rotors[i].rotation.x=pose.droneBank*(i%2?1:-1);}}
+  if(anim?.core){const pulse=1+.08*Math.sin(e.walk*1.35)+pose.recoil*.09;anim.core.scale.set(pulse,pulse,pulse*.96);}
+  if(anim?.crownGlow){anim.crownGlow.rotation.y+=dt*.8;anim.crownGlow.rotation.z=pose.crownTilt;}
+  if(e.group.userData.bossAura){e.group.userData.bossAura.rotation.z+=dt*pose.auraRate;e.group.userData.bossAura.scale.setScalar(e.bossPhase===3?1.18+.12*Math.sin(e.walk*2.4):e.bossPhase===2?1.08:1);}
+  e.group.rotation.x=pose.bodyPitch;
+  e.group.rotation.z=e.kind==='drone'?pose.droneBank:pose.bodyRoll;
+  if(e.kind!=='drone')e.group.position.y=(e.groundY||0)+Math.abs(Math.sin(e.walk))*.028*e.moveBlend;
+  else e.group.position.y=3.3+Math.sin(e.walk*.7)*.38+pose.dronePitch*.12;
+  return pose;
+}
 function updateEnemies(dt){
   updateSquadCoordination(dt);
   for(const e of enemies){
     const p=e.group.position,actualDx=player.pos.x-p.x,actualDz=player.pos.z-p.z,actualDist=Math.hypot(actualDx,actualDz)||.001;
-    e.walk+=dt*(e.kind==='drone'?4.2:7);
-    const limbs=e.group.userData.limbs;if(limbs)for(const limb of limbs){limb.leg.rotation.x=Math.sin(e.walk)*.34;limb.arm.rotation.x=-Math.sin(e.walk)*.22;}
-    const anim=e.group.userData.animationParts;if(anim?.rotors)for(let i=0;i<anim.rotors.length;i++){anim.rotors[i].rotation.z+=dt*(i%2?8:-8);}
-    if(anim?.core)anim.core.scale.setScalar(1+.07*Math.sin(e.walk*1.4));
-    if(anim?.crownGlow)anim.crownGlow.rotation.y+=dt*.8;
-    if(e.group.userData.bossAura)e.group.userData.bossAura.rotation.z+=dt*.36;
+    const animStartX=p.x,animStartZ=p.z;
 
     if(e.kind!=='drone'){
       const support=supportYAt(p.x,p.z,(e.groundY||0)+.16,0,e.kind==='heavy'||e.kind==='boss'?.56:.42);
@@ -2760,7 +2832,7 @@ function updateEnemies(dt){
     if(e.kind==='boss'){
       if(e.bossPhase===3){
         if(e.bossWindup>0){if(!e.canSeePlayer){e.bossWindup=0;e.bossChargeTime=0;}else{e.bossWindup=Math.max(0,e.bossWindup-dt);if(e.bossWindup===0){e.bossChargeTime=.68;e.bossChargeDir.set(dirX,0,dirZ);}}}
-        else if(e.bossChargeTime>0){e.bossChargeTime=Math.max(0,e.bossChargeTime-dt);moveX=e.bossChargeDir.x*e.speed*3.9*dt;moveZ=e.bossChargeDir.z*e.speed*3.9*dt;if(e.bossChargeTime===0){fireBossPhaseAttack(e,dist,dirX,dirZ);}}
+        else if(e.bossChargeTime>0){e.bossChargeTime=Math.max(0,e.bossChargeTime-dt);moveX=e.bossChargeDir.x*e.speed*3.9*dt;moveZ=e.bossChargeDir.z*e.speed*3.9*dt;if(e.bossChargeTime===0){e.hitPose=Math.max(e.hitPose||0,.18);fireBossPhaseAttack(e,dist,dirX,dirZ);}}
         else{e.attackTimer-=dt;if(e.attackTimer<=0&&dist<34&&e.canSeePlayer){e.bossWindup=.82;e.attackTimer=1.8;toast('軍閥蓄力 // 重型衝鋒即將到來');}}
         if(e.bossChargeTime<=0&&dist>3.8){moveX=dirX*e.speed*.85*dt;moveZ=dirZ*e.speed*.85*dt;}
       }else{
@@ -2769,7 +2841,6 @@ function updateEnemies(dt){
         e.attackTimer-=dt;
         if(e.stagger<=0&&e.attackTimer<=0&&dist<32&&e.canSeePlayer)fireBossPhaseAttack(e,dist,dirX,dirZ);
       }
-      const aura=e.group.userData.bossAura;if(aura){aura.rotation.z+=dt*(e.bossPhase===3?2.5:1.1);aura.scale.setScalar(e.bossPhase===3?1.18+.12*Math.sin(now*8):1);}
     }else if(e.kind==='sniper'){
       const route=e.sniperRoute;
       let targetNode=null;
@@ -2784,20 +2855,20 @@ function updateEnemies(dt){
       else if(dist<11){moveX=-dirX*e.speed*dt;moveZ=-dirZ*e.speed*dt;}
       else if(dist>30){moveX=dirX*e.speed*.38*dt;moveZ=dirZ*e.speed*.38*dt;}
       if(e.stagger<=0)e.attackTimer-=dt;
-      if(e.stagger<=0&&e.attackTimer<=0&&dist<42&&e.canSeePlayer){e.attackTimer=e.attackRate;const start=p.clone().add(V(0,1.7,0)),target=V(player.pos.x,camera.position.y-.15,player.pos.z).sub(start).normalize();makeProjectile(start,target,false,{hostile:true,sourcePosition:start.clone(),speed:30,damage:e.attackDamage,size:.085,color:0xffdf89});}
+      if(e.stagger<=0&&e.attackTimer<=0&&dist<42&&e.canSeePlayer){e.attackPose=.72;e.cyclePose=.52;e.attackTimer=e.attackRate;const start=p.clone().add(V(0,1.7,0)),target=V(player.pos.x,camera.position.y-.15,player.pos.z).sub(start).normalize();makeProjectile(start,target,false,{hostile:true,sourcePosition:start.clone(),speed:30,damage:e.attackDamage,size:.085,color:0xffdf89});}
     }else if(e.kind==='heavy'){
       // Heavy gunners stay in the front arc and trade ground for suppressive fire.
       const desired=Math.max(10,Math.min(15,dist));if(dist>desired+1.2){moveX=dirX*e.speed*dt;moveZ=dirZ*e.speed*dt;}else if(dist<8.5){moveX=-dirX*e.speed*.65*dt;moveZ=-dirZ*e.speed*.65*dt;}
       if(!e.canSeePlayer&&e.squad?.alerted){const rx=p.x-e.squad.lastKnown.x,rz=p.z-e.squad.lastKnown.z,rl=Math.hypot(rx,rz)||1,px=-rz/rl,pz=rx/rl,goalX=e.squad.lastKnown.x+rx/rl*12+px*3.1,goalZ=e.squad.lastKnown.z+rz/rl*12+pz*3.1,gl=Math.hypot(goalX-p.x,goalZ-p.z)||1;moveX=(goalX-p.x)/gl*e.speed*dt;moveZ=(goalZ-p.z)/gl*e.speed*dt;}
       if(e.stagger<=0)e.attackTimer-=dt;
-      if(e.stagger<=0&&e.attackTimer<=0&&dist<30&&e.canSeePlayer){e.attackTimer=e.attackRate;for(let j=-1;j<=1;j++){const start=p.clone().add(V(0,1.55,0)),target=V(player.pos.x,camera.position.y-.3,player.pos.z).sub(start).normalize(),spread=target.clone().applyAxisAngle(V(0,1,0),j*.075);fireEnemyProjectile(e,spread,{originY:1.55,speed:12,damage:e.attackDamage*.65,size:.2,color:0x68e7d5});}}
+      if(e.stagger<=0&&e.attackTimer<=0&&dist<30&&e.canSeePlayer){e.attackPose=.82;e.attackTimer=e.attackRate;for(let j=-1;j<=1;j++){const start=p.clone().add(V(0,1.55,0)),target=V(player.pos.x,camera.position.y-.3,player.pos.z).sub(start).normalize(),spread=target.clone().applyAxisAngle(V(0,1,0),j*.075);fireEnemyProjectile(e,spread,{originY:1.55,speed:12,damage:e.attackDamage*.65,size:.2,color:0x68e7d5});}}
     }else if(e.kind==='drone'){
       if(dist>15){moveX=dirX*e.speed*dt;moveZ=dirZ*e.speed*dt;}else if(dist<8){moveX=-dirX*e.speed*.65*dt;moveZ=-dirZ*e.speed*.65*dt;}
       else if(!e.canSeePlayer&&e.squad?.alerted){const goal=calculateFlankPoint(e.squad.lastKnown.x,e.squad.lastKnown.z,p.x,p.z,e.flankSide,5.8,0),d=Math.hypot(goal.x-p.x,goal.z-p.z);if(d>1.1){moveX=(goal.x-p.x)/d*e.speed*.7*dt;moveZ=(goal.z-p.z)/d*e.speed*.7*dt;}}
       e.group.rotation.z=Math.sin(e.walk*1.3)*.08;if(e.stagger<=0)e.attackTimer-=dt;
-      if(e.stagger<=0&&e.attackTimer<=0&&dist<30&&e.canSeePlayer){e.attackTimer=e.attackRate;const start=p.clone(),target=V(player.pos.x,camera.position.y-.5,player.pos.z).sub(start).normalize();makeProjectile(start,target,false,{hostile:true,sourcePosition:start.clone(),speed:18,damage:e.attackDamage,size:.14,color:0x68dfff});}
+      if(e.stagger<=0&&e.attackTimer<=0&&dist<30&&e.canSeePlayer){e.attackPose=.62;e.attackTimer=e.attackRate;const start=p.clone(),target=V(player.pos.x,camera.position.y-.5,player.pos.z).sub(start).normalize();makeProjectile(start,target,false,{hostile:true,sourcePosition:start.clone(),speed:18,damage:e.attackDamage,size:.14,color:0x68dfff});}
     }else if(e.kind==='grunt'&&actualDist<=2.15&&e.canSeePlayer){
-      if(e.stagger<=0){e.attackTimer-=dt;if(e.attackTimer<=0){e.attackTimer=e.attackRate;damagePlayer(e.attackDamage,p.clone());}}
+      if(e.stagger<=0){e.attackTimer-=dt;if(e.attackTimer<=0){e.attackPose=.92;e.attackTimer=e.attackRate;damagePlayer(e.attackDamage,p.clone());}}
     }else{
       const squad=e.squad,role=e.squadRole;
       if(e.coverPosition&&Math.hypot(e.coverPosition.x-p.x,e.coverPosition.z-p.z)>.95){const tx=e.coverPosition.x-p.x,tz=e.coverPosition.z-p.z,len=Math.hypot(tx,tz)||1;moveX=tx/len*e.speed*dt;moveZ=tz/len*e.speed*dt;}
@@ -2831,8 +2902,8 @@ function updateEnemies(dt){
         const nx=p.x+moveX,nz=p.z+moveZ;if(!isBlocked(nx,p.z,.42,p.y,1.1))p.x=nx;if(!isBlocked(p.x,nz,.42,p.y,1.1))p.z=nz;
       }else{moveEnemyToward(e,p.x+moveX,p.z+moveZ,Math.max(1,Math.hypot(moveX,moveZ)/Math.max(dt,.001)),dt);}
     }
-    if(e.kind!=='drone')p.y=(e.groundY||0)+Math.abs(Math.sin(e.walk))*.028;
     e.group.rotation.y=Math.atan2(-dirX,-dirZ);
+    updateEnemyAnimation(e,dt,Math.hypot(p.x-animStartX,p.z-animStartZ));
     e.group.userData.healthBar.lookAt(camera.position);
     if(e.hitFlash>0)e.hitFlash-=dt;
   }
@@ -2924,8 +2995,7 @@ let cachedMapBase=null;
 function drawMap(){
   const c=$('map'),g=c.getContext('2d');g.clearRect(0,0,128,128);g.fillStyle='rgba(7,19,25,.9)';g.fillRect(0,0,128,128);
   // map coordinate mapping from -44..44
-  const xy=(v)=>((v+44)/88)*128;
-  g.strokeStyle='rgba(115,225,219,.12)';g.lineWidth=1;for(let i=0;i<=128;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i,128);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(128,i);g.stroke();}
+  const xy=(v)=>((v+44)/88)*128;  g.strokeStyle='rgba(115,225,219,.12)';g.lineWidth=1;for(let i=0;i<=128;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i,128);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(128,i);g.stroke();}
   g.fillStyle='rgba(143,166,164,.25)';for(const b of colliders){g.fillRect(xy(b.minX),xy(b.minZ),(b.maxX-b.minX)/88*128,(b.maxZ-b.minZ)/88*128);}
   for(const e of enemies){g.fillStyle=({grunt:'#ff9d5e',elite:'#d18cff',heavy:'#60e3d1',sniper:'#ffe08a',drone:'#69cfff',boss:'#ffd06e'})[e.kind]||'#ff6575';g.beginPath();g.arc(xy(e.group.position.x),xy(e.group.position.z),(e.kind==='heavy'||e.kind==='boss')?4.2:2.8,0,Math.PI*2);g.fill();}
   for(const a of grappleTargets){g.fillStyle='#65fff0';g.fillRect(xy(a.position.x)-1.5,xy(a.position.z)-1.5,3,3);}
@@ -2995,7 +3065,8 @@ window.addEventListener('keydown',e=>{
   }
   if(e.code==='Space'&&running&&!paused)keys.Space=true;
   if(e.code==='KeyR'&&running&&!paused)reload();
-  if(e.code==='KeyF'&&running&&!paused)useGrapple();  if(e.code==='KeyQ'&&running&&!paused)throwGrenade();
+  if(e.code==='KeyF'&&running&&!paused)useGrapple();
+  if(e.code==='KeyQ'&&running&&!paused)throwGrenade();
   if(e.code==='KeyC'&&running&&!paused){if(!slideRequested&&!player.slideTime)activateDash();}
   if(e.code==='KeyV'&&running&&!paused)deployBubbleShield();
   if(e.code.startsWith('Digit')&&running&&!paused){const n=Number(e.code.slice(5));if(n>=1&&n<=2)changeWeapon(n-1);}

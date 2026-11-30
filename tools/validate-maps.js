@@ -33,7 +33,8 @@ const outOfRoot = html.split('\n').some((line, i) => i + 1 >= 960 && i + 1 <= 12
 if (outOfRoot) throw new Error('發現地圖物件直接加入 scene，未納入可切換地圖根節點');
 const mapsJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'maps', 'map-catalog.json'), 'utf8'));
 if (mapsJson.maps.length !== 5) throw new Error('地圖 JSON 需包含 5 張地圖');
-console.log('ODYSSEY 2.6.2 靜態驗證通過');
+const versionText = fs.readFileSync(path.join(__dirname, '..', 'VERSION.txt'), 'utf8').split(/\r?\n/)[0];
+console.log(versionText + ' 靜態驗證通過');
 console.log('- JavaScript inline blocks:', scripts.length);
 console.log('- Duplicate HTML IDs: none');
 console.log('- Selectable PvE maps:', catalog.join(', '));
