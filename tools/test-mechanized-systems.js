@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('node:fs');
 const path=require('node:path');
+const vm=require('node:vm');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 function assert(ok,message){if(!ok)throw new Error(message);console.log(message+': PASS');}
 const checks=[
@@ -43,5 +44,29 @@ const checks=[
   ['固定砲塔','Turret controls documented']
 ];
 for(const [needle,label] of checks)assert(html.includes(needle),label);
+// Execute the production map-builder in isolation. String-only checks missed the
+// previous shorthand {root}, which raised ReferenceError during real startup.
+const builderStart=html.indexOf('function buildInteractiveFacilitiesForMap(mapId){');
+const builderEnd=html.indexOf('\nfunction toggleFacilityDoor',builderStart);
+assert(builderStart>=0&&builderEnd>builderStart,'Interactive facility builder source can be isolated');
+const builderSource=html.slice(builderStart,builderEnd);
+class StubGroup{
+  constructor(){this.name='';this.children=[];this.position={x:0,y:0,z:0,set(x,y,z){this.x=x;this.y=y;this.z=z;}};}
+  add(...items){this.children.push(...items);}
+}
+const runtime={
+  THREE:{Group:StubGroup},
+  interactiveStructures:[],
+  colliders:[],
+  worldRoot:new StubGroup(),
+  mapSpawn:{x:0,z:0},
+  facilityShared:{box:{},dark:{},armor:{},trim:{},glow:{},glass:{}},
+  findFacilitySite(){return {x:4,z:-8};},
+  facilityMesh(parent){const mesh={parent};parent.add(mesh);return mesh;}
+};
+vm.runInNewContext(`${builderSource}\nbuildInteractiveFacilitiesForMap('frontier');`,runtime);
+assert(runtime.interactiveStructures.length===2,'Facility builder executes and creates door + lift without ReferenceError');
+assert(runtime.interactiveStructures[0].root.name==='ODYSSEY_INTERACTIVE_BLAST_DOOR','Built blast door holds the actual doorRoot object');
+assert(runtime.interactiveStructures[1].root.name==='ODYSSEY_CARGO_LIFT','Built cargo lift holds the actual liftRoot object');
 assert(!html.includes('id="vehicleHealth"'),'Vehicle HUD has no duplicate health-bar ID');
 console.log('Mechanised warfare regression checks: ALL PASSED');
