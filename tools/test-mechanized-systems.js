@@ -64,6 +64,7 @@ class StubGroup{
   add(...items){this.children.push(...items);}
 }
 class StubMesh{constructor(geometry,material){this.geometry=geometry;this.material=material;this.position={set(){}};this.rotation={x:0,y:0,z:0};this.scale={setScalar(){}};}}
+let facilitySiteCount=0;
 const runtime={
   THREE:{Group:StubGroup,Mesh:StubMesh,OctahedronGeometry:class{},TorusGeometry:class{}},
   interactiveStructures:[],
@@ -71,7 +72,7 @@ const runtime={
   worldRoot:new StubGroup(),
   mapSpawn:{x:0,z:0},
   facilityShared:{box:{},dark:{},armor:{},trim:{},glow:{},glass:{}},
-  facilitySiteCount:0,findFacilitySite(){const n=this.facilitySiteCount++;return {x:4+n*7,z:-8+n*5};},
+  findFacilitySite(){const n=facilitySiteCount++;return {x:4+n*7,z:-8+n*5};},
   facilityMesh(parent){const mesh={parent};parent.add(mesh);return mesh;}
 };
 vm.runInNewContext(`${builderSource}\nbuildInteractiveFacilitiesForMap('frontier');`,runtime);
