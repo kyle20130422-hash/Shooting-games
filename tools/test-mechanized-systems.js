@@ -25,6 +25,7 @@ const checks=[
   ['if(wave>=3&&!v.active)','Wave-three skimmer activation'],
   ['function getPlayerCombatTarget()','Mounted-player target resolver'],
   ['function buildInteractiveFacilitiesForMap(mapId)','Interactive facility builder'],
+  ['root:doorRoot,left,right,colliders:doorColliders','Blast door stores its declared doorRoot reference'],
   ['buildInteractiveFacilitiesForMap(id);','Facilities built for every selectable map'],
   ['function toggleFacilityDoor(door)','Blast door interaction'],
   ['function toggleCargoLift(lift)','Cargo lift interaction'],
