@@ -1,3 +1,3 @@
-ODYSSEY 2.10.0
-ADAPTIVE HOSTILES update.
-Adds per-unit randomized weapons drawn from the same 36-weapon player armory and mounts the procedural player weapon models on enemy soldiers. Adds enemy jetpack burst movement and throwable barrier generators that deploy temporary, damageable energy domes; hitscan and projectile weapons must break or pass around enemy barriers. Keeps the six Veyrian enemy classes, BLACKOUT operations, all five maps, vehicles and the player's original loadout.
+ODYSSEY 2.11.0
+COMBAT EVOLVED update.
+Keeps the complete Veyrian enemy appearance unchanged. Adds rechargeable personal energy shields to selected elite, heavy, sniper and boss units; plasma / Forerunner-style energy weapons are more effective against shields than kinetic rounds. Enemies adapt preferred engagement distance to their equipped weapon and can throw ballistic frag grenades to dislodge players from cover. Preserves the full 2.10.0 adaptive armory, jetpacks, barrier grenades, vehicles and BLACKOUT operations.

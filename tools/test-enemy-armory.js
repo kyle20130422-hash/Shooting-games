@@ -23,6 +23,10 @@ for(const kind of kinds){
 assert(api.getEnemyJetpackHeight(0,3)===0&&Math.abs(api.getEnemyJetpackHeight(.5,3)-3)<1e-8&&Math.abs(api.getEnemyJetpackHeight(1,3))<1e-8,'Jetpack movement follows a bounded takeoff-and-landing arc');
 assert(api.rollEnemyJetpack('drone',()=>0)===false,'Drones keep their native flight and do not get humanoid jetpacks');
 assert(api.rollEnemyBarrierGrenade('boss',()=>.999)===true,'Boss barrier-grenade capability is guaranteed');
+assert(api.rollEnemyFragGrenade('drone',()=>0)===false,'Drones do not use infantry frag grenades');
+assert(api.rollEnemyPersonalShield('elite',()=>.999)>0,'Elite units always receive a personal shield');
+assert(api.rollEnemyPersonalShield('drone',()=>0)===0,'Drones keep their native defence profile');
+assert(api.getEnemyWeaponEngagementRange({model:'shotgun'},'elite')<api.getEnemyWeaponEngagementRange({model:'sniper'},'elite'),'Shotguns prefer closer engagement distances than sniper rifles');
 for(const marker of [
  'window.ODYSSEYWeaponFactory.build(THREE,weaponDef)',
  'VEYRIAN_PLAYER_CATALOG_WEAPON_',
@@ -38,6 +42,12 @@ for(const marker of [
  'damageEnemyBarrier(barrier,(p.damage||20)*.7)',
  'if(p.homing&&list===enemyShots)',
  'function getEnemyJetpackHeight(phase,peak=2.8)',
- 'e.jetpackTime=e.jetpackDuration'
+ 'e.jetpackTime=e.jetpackDuration',
+ 'function throwEnemyFragGrenade(e)',
+ 'function updateEnemyFragGrenades(dt)',
+ 'function updateEnemyShield(e,dt)',
+ 'resolveEnemyShieldDamageLayers(e.shield,e.maxShield,amount,weapon)',
+ 'e.shieldRegenAt=clock.elapsedTime+5.2',
+ 'if(dist<weaponRange-2.2&&e.canSeePlayer)'
 ])assert(html.includes(marker),'Runtime integration: '+marker);
 console.log('ODYSSEY adaptive enemy armory tests: ALL PASSED');

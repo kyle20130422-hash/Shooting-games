@@ -18,14 +18,14 @@ jobs:
         run: npm test
       - name: Package complete PC project with one top-level folder
         run: |
-          mkdir -p dist/ODYSSEY_PC_2.10.0_ADAPTIVE_HOSTILES
-          git archive HEAD | tar -x -C dist/ODYSSEY_PC_2.10.0_ADAPTIVE_HOSTILES
+          mkdir -p dist/ODYSSEY_PC_2.11.0_COMBAT_EVOLVED
+          git archive HEAD | tar -x -C dist/ODYSSEY_PC_2.11.0_COMBAT_EVOLVED
           cd dist
-          zip -qr ODYSSEY_PC_2.10.0_ADAPTIVE_HOSTILES.zip ODYSSEY_PC_2.10.0_ADAPTIVE_HOSTILES
+          zip -qr ODYSSEY_PC_2.11.0_COMBAT_EVOLVED.zip ODYSSEY_PC_2.11.0_COMBAT_EVOLVED
       - name: Upload full project archive
         uses: actions/upload-artifact@v4
         with:
-          name: ODYSSEY_PC_2.10.0_ADAPTIVE_HOSTILES
-          path: dist/ODYSSEY_PC_2.10.0_ADAPTIVE_HOSTILES.zip
+          name: ODYSSEY_PC_2.11.0_COMBAT_EVOLVED
+          path: dist/ODYSSEY_PC_2.11.0_COMBAT_EVOLVED.zip
           if-no-files-found: error
           retention-days: 30
