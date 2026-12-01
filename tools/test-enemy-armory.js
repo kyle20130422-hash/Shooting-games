@@ -6,15 +6,11 @@ const catalogMatch=html.match(/const WEAPON_CATALOG=(\[[\s\S]*?\n\]);/);
 assert(!!catalogMatch,'Player weapon catalog can be isolated');
 const catalog=vm.runInNewContext(catalogMatch[1]);
 assert(catalog.length===36,'Enemy and player share the complete 36-weapon catalog');
-function extract(name){
- const start=html.indexOf('function '+name+'(');if(start<0)throw new Error('Missing '+name);
- let depth=0,end=-1,q=null,escaped=false;
- for(let i=html.indexOf('{',start);i<html.length;i++){const c=html[i];if(q){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c===q)q=null;continue;}if(c==='\\''||c==='"'||c==='\x60'){q=c;continue;}if(c==='{')depth++;if(c==='}'&&--depth===0){end=i+1;break;}}
- if(end<0)throw new Error('Incomplete '+name);return html.slice(start,end);
-}
-const helperNames=['getEnemyWeaponPool','chooseEnemyWeapon','rollEnemyJetpack','rollEnemyBarrierGrenade','getEnemyJetpackHeight'];
-const helpers=helperNames.map(extract).join('\n');
-const api=vm.runInNewContext(helpers+';({getEnemyWeaponPool,chooseEnemyWeapon,rollEnemyJetpack,rollEnemyBarrierGrenade,getEnemyJetpackHeight})',{WEAPON_CATALOG:catalog,Math});
+const helperStart=html.indexOf('const ENEMY_WEAPON_POOLS=');
+const helperEnd=html.indexOf("function makeEnemy(",helperStart);
+assert(helperStart>=0&&helperEnd>helperStart,'Enemy armory helpers can be isolated');
+const helperSource=html.slice(helperStart,helperEnd);
+const api=vm.runInNewContext(helperSource+'\n({getEnemyWeaponPool,chooseEnemyWeapon,rollEnemyJetpack,rollEnemyBarrierGrenade,getEnemyJetpackHeight})',{WEAPON_CATALOG:catalog,Math});
 const kinds=['grunt','elite','heavy','sniper','drone','boss'];
 for(const kind of kinds){
  const pool=api.getEnemyWeaponPool(kind);
