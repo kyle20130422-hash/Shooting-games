@@ -1,3 +1,3 @@
-ODYSSEY 2.9.0
-BLACKOUT OPERATIONS update.
-Adds a three-stage solo operation to all five theatres: clear initial hostiles, destroy the Veyrian communications relay, hold for 35 seconds, then reach and activate extraction. Fixes enemy body/root rotation separation and smooth heading; moves the scout buggy to a first-person cockpit camera, corrects steering direction, adds oriented multi-point collision and cockpit speed instrumentation. Includes regression tests for objective transitions, vehicle controls, collision samples and enemy pose hierarchy.
+ODYSSEY 2.10.0
+ADAPTIVE HOSTILES update.
+Adds per-unit randomized weapons drawn from the same 36-weapon player armory and mounts the procedural player weapon models on enemy soldiers. Adds enemy jetpack burst movement and throwable barrier generators that deploy temporary, damageable energy domes; hitscan and projectile weapons must break or pass around enemy barriers. Keeps the six Veyrian enemy classes, BLACKOUT operations, all five maps, vehicles and the player's original loadout.
