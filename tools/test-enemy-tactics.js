@@ -14,7 +14,7 @@ const required=[
  ['squad spotters share the last known player position',/function updateSquadCoordination[\s\S]*?squad\.lastKnown\.set\(player\.pos\.x,0,player\.pos\.z\)/],
  ['flankers receive opposite side assignments',/e\.flankSide=\(index%2===0\?1:-1\)\*squad\.flankBias/],
  ['flank positions orbit around shared player location',/function calculateFlankPoint[\s\S]*?sideDistance=9\.5/],
- ['heavy gunners maintain a forward suppression lane',/desired=Math\.max\(10,Math\.min\(15,dist\)\)/],
+ ['heavy gunners maintain a weapon-dependent suppression lane',/const desired=Math\.max\(e\.weaponDef\?\.model==='shotgun'\?5\.6:8\.2,Math\.min\(weaponRange,dist\)\)/],
  ['heavy suppressive fire honours assigned weapon pellet and burst profiles',/const count=Math\.max\(1,Math\.min\(8,weapon\.pellets\|\|weapon\.burst\|\|\(e\.kind==='heavy'&&weapon\.damage<=18\?2:1\)\)\)/],
  ['heavy gunners reposition to re-establish a frontal firing lane',/if\(!e\.canSeePlayer&&e\.squad\?\.alerted\)[\s\S]*?goalX=e\.squad\.lastKnown\.x/],
  ['snipers route through elevated navigation surfaces',/function findSniperHighGroundRoute[\s\S]*?tacticalHighGroundNodes/],
