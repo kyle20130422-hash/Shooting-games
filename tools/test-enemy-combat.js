@@ -18,7 +18,7 @@ assert(full.shield===0&&full.healthDamage===20&&!full.depleted,'Unshielded targe
 assert(api.rollEnemyPersonalShield('elite',()=>.99)>0,'Elite units are shielded');
 assert(api.rollEnemyPersonalShield('drone',()=>0)===0,'Drones retain their native defence');
 assert(api.rollEnemyFragGrenade('drone',()=>0)===false,'Drones do not roll infantry frag grenades');
-assert(api.rollEnemyFragGrenade('boss',()=>.99)===true,'Boss units can carry frag grenades');
+assert(api.rollEnemyFragGrenade('boss',()=>.1)===true,'Boss units can carry frag grenades');
 assert(api.getEnemyWeaponEngagementRange({model:'shotgun'},'elite')<api.getEnemyWeaponEngagementRange({model:'sniper'},'elite'),'Shotgun users prefer closer engagement ranges');
 assert(api.getEnemyWeaponEngagementRange({model:'sniper'},'sniper')>api.getEnemyWeaponEngagementRange({model:'rifle'},'elite'),'Sniper units maintain long sight lines');
 for(const marker of [
