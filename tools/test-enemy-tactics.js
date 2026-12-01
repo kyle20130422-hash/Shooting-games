@@ -15,7 +15,7 @@ const required=[
  ['flankers receive opposite side assignments',/e\.flankSide=\(index%2===0\?1:-1\)\*squad\.flankBias/],
  ['flank positions orbit around shared player location',/function calculateFlankPoint[\s\S]*?sideDistance=9\.5/],
  ['heavy gunners maintain a forward suppression lane',/desired=Math\.max\(10,Math\.min\(15,dist\)\)/],
- ['heavy suppressive fire uses a three-shot spread',/e\.kind==='heavy'[\s\S]*?for\(let j=-1;j<=1;j\+\+\)/],
+ ['heavy suppressive fire honours assigned weapon pellet and burst profiles',/const count=Math\.max\(1,Math\.min\(8,weapon\.pellets\|\|weapon\.burst\|\|\(e\.kind==='heavy'&&weapon\.damage<=18\?2:1\)\)\)/],
  ['heavy gunners reposition to re-establish a frontal firing lane',/if\(!e\.canSeePlayer&&e\.squad\?\.alerted\)[\s\S]*?goalX=e\.squad\.lastKnown\.x/],
  ['snipers route through elevated navigation surfaces',/function findSniperHighGroundRoute[\s\S]*?tacticalHighGroundNodes/],
  ['snipers periodically recalculate elevated positions',/if\(e\.kind==='sniper'&&e\.sniperRouteTimer<=0\)chooseSniperRoute/],
