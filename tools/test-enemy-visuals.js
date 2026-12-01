@@ -6,7 +6,9 @@ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const start=html.indexOf("function makeEnemy(kind='grunt',options={}){");
 if(start<0)throw new Error('makeEnemy() not found');
 let depth=0,end=-1,inString=null,escaped=false;
-for(let i=html.indexOf('{',start);i<html.length;i++){
+const bodyStart=html.indexOf('){',start);
+if(bodyStart<0)throw new Error('makeEnemy() body not found');
+for(let i=bodyStart+1;i<html.length;i++){
   const ch=html[i];
   if(inString){if(escaped)escaped=false;else if(ch==='\\')escaped=true;else if(ch===inString)inString=null;continue;}
   if(ch==='"'||ch==="'"||ch==='`'){inString=ch;continue;}
