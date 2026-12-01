@@ -1,3 +1,9 @@
-ODYSSEY 2.11.0
-COMBAT EVOLVED update.
-Keeps the complete Veyrian enemy appearance unchanged. Adds rechargeable personal energy shields to selected elite, heavy, sniper and boss units; plasma / Forerunner-style energy weapons are more effective against shields than kinetic rounds. Enemies adapt preferred engagement distance to their equipped weapon and can throw ballistic frag grenades to dislodge players from cover. Preserves the full 2.10.0 adaptive armory, jetpacks, barrier grenades, vehicles and BLACKOUT operations.
+ODYSSEY PC 2.12.0
+MAP BREAKERS - Five map-exclusive bosses with original procedural 3D rigs, unique attack loops, phase escalation and exposed-core weakpoints.
+Frontier Base: Iron Warden / 鐵壁監督者 - siege missile salvo and frontal pressure; expose its core after the volley.
+Ashen Rift: Magma Burrower / 熔脈破壞者 - quadruped drill machine, telegraphed burrow charge and shockwave; punish its recovery.
+Orbital Foundry: Forge Mother A-0 / 鑄造母機 A-0 - hovering factory engine, homing seekers and radial splinter patterns.
+Verdant Expanse: Shade Stalker / 幽影追獵者 - cloaking flank strikes; track its reappearance and fire at the exposed reactor.
+Frostline Array: Aurora Prism / 極光稜鏡 - crystal prism fan and late-phase tracking lattice; dodge the spread and counter the core.
+Map boss appears on wave 5 for the selected map. The regular Dominion Overseer remains as the recurring boss on later boss waves.
+Original Veyrian infantry appearances and the complete 2.11.0 combat systems remain intact.
