@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-const start=html.indexOf("function makeEnemy(kind='grunt'){");
+const start=html.indexOf("function makeEnemy(kind='grunt',options={}){");
 if(start<0)throw new Error('makeEnemy() not found');
 let depth=0,end=-1,inString=null,escaped=false;
 for(let i=html.indexOf('{',start);i<html.length;i++){
