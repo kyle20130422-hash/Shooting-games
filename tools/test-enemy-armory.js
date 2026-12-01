@@ -10,7 +10,7 @@ const helperStart=html.indexOf('const ENEMY_WEAPON_POOLS=');
 const helperEnd=html.indexOf("function makeEnemy(",helperStart);
 assert(helperStart>=0&&helperEnd>helperStart,'Enemy armory helpers can be isolated');
 const helperSource=html.slice(helperStart,helperEnd);
-const api=vm.runInNewContext(helperSource+'\n({getEnemyWeaponPool,chooseEnemyWeapon,rollEnemyJetpack,rollEnemyBarrierGrenade,getEnemyJetpackHeight})',{WEAPON_CATALOG:catalog,Math});
+const api=vm.runInNewContext(helperSource+'\n({getEnemyWeaponPool,chooseEnemyWeapon,rollEnemyJetpack,rollEnemyBarrierGrenade,rollEnemyFragGrenade,rollEnemyPersonalShield,getEnemyWeaponEngagementRange,getEnemyJetpackHeight})',{WEAPON_CATALOG:catalog,Math});
 const kinds=['grunt','elite','heavy','sniper','drone','boss'];
 for(const kind of kinds){
  const pool=api.getEnemyWeaponPool(kind);
